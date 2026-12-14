@@ -596,6 +596,8 @@ namespace ErrMsg {
     }
     namespace Function {
         constexpr const char *WriteBitcodeToFile = "WriteBitcodeToFile needs to be called with: (module: Module, filename: string)";
+        constexpr const char *WriteBitcodeToBuffer = "WriteBitcodeToBuffer needs to be called with: (module: Module)";
+        constexpr const char *parseBitcodeFile = "parseBitcodeFile needs to be called with: (buffer: Buffer, context: LLVMContext)";
         constexpr const char *verifyFunction = "verifyFunction needs to be called with (func: Function)";
         constexpr const char *verifyModule = "verifyModule needs to be called with (module: Module)";
         constexpr const char *parseIRFile = "parseIRFile needs to be called with (filename: string, err: SMDiagnostic, context: LLVMContext)";
