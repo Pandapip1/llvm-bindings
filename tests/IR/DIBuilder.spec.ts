@@ -141,3 +141,50 @@ describe('DIBuilder', () => {
         });
     });
 });
+
+describe('Test DIBuilder composite and derived types', () => {
+    test('createPointerType, createMemberType, createStructType and createArrayType describe a struct', () => {
+        const context = new llvm.LLVMContext();
+        const theModule = new llvm.Module('DIBuilderTypes', context);
+        const diBuilder = new llvm.DIBuilder(theModule);
+        const diFile = diBuilder.createFile('types.ts', '/src');
+        const diCU = diBuilder.createCompileUnit(llvm.dwarf.SourceLanguage.DW_LANG_C, diFile, 'llvm-bindings-test', false, '', 0);
+
+        const diIntTy = diBuilder.createBasicType('int', 32, llvm.dwarf.TypeKind.DW_ATE_signed);
+        const diIntPtrTy = diBuilder.createPointerType(diIntTy, 64, 64, 'intptr');
+        const diVoidPtrTy = diBuilder.createPointerType(null, 64);
+        const diArrayTy = diBuilder.createArrayType(4 * 32, 32, diIntTy, [4]);
+        expect(diIntPtrTy).toBeInstanceOf(llvm.DIDerivedType);
+        expect(diVoidPtrTy).toBeInstanceOf(llvm.DIDerivedType);
+        expect(diArrayTy).toBeInstanceOf(llvm.DICompositeType);
+
+        const flags = llvm.DINode.DIFlags.FlagZero;
+        const members = [
+            diBuilder.createMemberType(diCU, 'count', diFile, 2, 32, 32, 0, flags, diIntTy),
+            diBuilder.createMemberType(diCU, 'next', diFile, 3, 64, 64, 64, flags, diIntPtrTy),
+            diBuilder.createMemberType(diCU, 'items', diFile, 4, 128, 32, 128, flags, diArrayTy),
+        ];
+        const diStructTy = diBuilder.createStructType(diCU, 'Node', diFile, 1, 256, 64, flags, null, members);
+        expect(diStructTy).toBeInstanceOf(llvm.DICompositeType);
+
+        const global = new llvm.GlobalVariable(theModule, llvm.Type.getInt32Ty(context), false, llvm.Function.LinkageTypes.ExternalLinkage, llvm.ConstantInt.get(llvm.Type.getInt32Ty(context), 0), 'node');
+        global.addDebugInfo(diBuilder.createGlobalVariableExpression(diCU, 'node', 'node', diFile, 5, diStructTy, false));
+        diBuilder.finalize();
+        expect(llvm.verifyModule(theModule)).toBe(false);
+
+        const ir = theModule.print();
+        expect(ir).toContain('!DICompositeType(tag: DW_TAG_structure_type, name: "Node"');
+        expect(ir).toContain('!DIDerivedType(tag: DW_TAG_member, name: "next"');
+        expect(ir).toContain('!DIDerivedType(tag: DW_TAG_pointer_type, name: "intptr"');
+        expect(ir).toContain('!DICompositeType(tag: DW_TAG_array_type');
+        expect(ir).toContain('!DISubrange(count: 4');
+    });
+
+    test('createStructType throws for elements that are not debug types', () => {
+        const context = new llvm.LLVMContext();
+        const diBuilder = new llvm.DIBuilder(new llvm.Module('DIBuilderTypeErrors', context));
+        const diFile = diBuilder.createFile('types.ts', '/src');
+        const createStructType = diBuilder.createStructType.bind(diBuilder) as any;
+        expect(() => createStructType(diFile, 'Bad', diFile, 1, 0, 0, 0, null, [1])).toThrow('DIBuilder.createStructType needs to be called with');
+    });
+});
