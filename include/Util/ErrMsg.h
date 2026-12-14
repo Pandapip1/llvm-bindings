@@ -231,6 +231,8 @@ namespace ErrMsg {
         namespace CallInst {
             constexpr const char *constructor = "CallInst.constructor needs to be called with new (external: Napi::External<llvm::CallInst>)";
             constexpr const char *setDebugLoc = "CallInst.setDebugLoc needs to be called with: (location: DebugLoc)";
+            constexpr const char *setTailCall = "CallInst.setTailCall needs to be called with: (isTailCall?: boolean)";
+            constexpr const char *setTailCallKind = "CallInst.setTailCallKind needs to be called with: (kind: number)";
         }
         namespace SelectInst {
             constexpr const char *constructor = "SelectInst.constructor needs to be called with new (external: Napi::External<llvm::SelectInst>)";
@@ -456,6 +458,11 @@ namespace ErrMsg {
             constexpr const char *CreateLandingPad = "IRBuilder.CreateLandingPad needs to be called with (type: Type, numClauses: number, name?: string)";
             constexpr const char *CreatePtrDiff = "IRBuilder.CreatePtrDiff needs to be called with (elemType: Type, lhs: Value, rhs: Value, name?: string)";
             constexpr const char *CreateAtomicRMW = "IRBuilder.CreateAtomicRMW needs to be called with (op: number, ptr: Value, val: Value, align: number, ordering: number)";
+            constexpr const char *CreateAtomicCmpXchg = "IRBuilder.CreateAtomicCmpXchg needs to be called with (ptr: Value, cmp: Value, newVal: Value, align: number, successOrdering: number, failureOrdering: number)";
+            constexpr const char *CreateFence = "IRBuilder.CreateFence needs to be called with (ordering: number, name?: string)";
+            constexpr const char *CreateMemCpy = "IRBuilder.CreateMemCpy needs to be called with (dst: Value, dstAlign: number, src: Value, srcAlign: number, size: Value, isVolatile?: boolean)";
+            constexpr const char *CreateMemMove = "IRBuilder.CreateMemMove needs to be called with (dst: Value, dstAlign: number, src: Value, srcAlign: number, size: Value, isVolatile?: boolean)";
+            constexpr const char *CreateMemSet = "IRBuilder.CreateMemSet needs to be called with (ptr: Value, val: Value, size: Value, align: number, isVolatile?: boolean)";
         }
         namespace Metadata {
             constexpr const char *constructor = "Metadata.constructor needs to be called with new (external: Napi::External<llvm::Metadata>)";

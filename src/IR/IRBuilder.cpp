@@ -190,7 +190,12 @@ void IRBuilder::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("CreateIsNull", &IRBuilder::unOpFactory<&LLVMIRBuilder::CreateIsNull>),
             InstanceMethod("CreateIsNotNull", &IRBuilder::unOpFactory<&LLVMIRBuilder::CreateIsNotNull>),
             InstanceMethod("CreatePtrDiff", &IRBuilder::CreatePtrDiff),
-            InstanceMethod("CreateAtomicRMW", &IRBuilder::CreateAtomicRMW)
+            InstanceMethod("CreateAtomicRMW", &IRBuilder::CreateAtomicRMW),
+            InstanceMethod("CreateAtomicCmpXchg", &IRBuilder::CreateAtomicCmpXchg),
+            InstanceMethod("CreateFence", &IRBuilder::CreateFence),
+            InstanceMethod("CreateMemCpy", &IRBuilder::CreateMemCpy),
+            InstanceMethod("CreateMemMove", &IRBuilder::CreateMemMove),
+            InstanceMethod("CreateMemSet", &IRBuilder::CreateMemSet)
     });
     constructor = Napi::Persistent(func);
     constructor.SuppressDestruct();
@@ -886,4 +891,75 @@ Napi::Value IRBuilder::CreateAtomicRMW(const Napi::CallbackInfo &info) {
         return AtomicRMWInst::New(env, inst);
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateAtomicRMW);
+}
+
+Napi::Value IRBuilder::CreateAtomicCmpXchg(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 6 && Value::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && Value::IsClassOf(info[2]) &&
+        info[3].IsNumber() && info[4].IsNumber() && info[5].IsNumber()) {
+        llvm::Value *ptr = Value::Extract(info[0]);
+        llvm::Value *cmp = Value::Extract(info[1]);
+        llvm::Value *newVal = Value::Extract(info[2]);
+        unsigned align = info[3].As<Napi::Number>().Uint32Value();
+        auto successOrdering = static_cast<llvm::AtomicOrdering>(info[4].As<Napi::Number>().Int32Value());
+        auto failureOrdering = static_cast<llvm::AtomicOrdering>(info[5].As<Napi::Number>().Int32Value());
+        llvm::AtomicCmpXchgInst *inst = builder->CreateAtomicCmpXchg(ptr, cmp, newVal, llvm::MaybeAlign(align), successOrdering, failureOrdering);
+        return AtomicCmpXchgInst::New(env, inst);
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateAtomicCmpXchg);
+}
+
+Napi::Value IRBuilder::CreateFence(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    unsigned argsLen = info.Length();
+    if (argsLen >= 1 && argsLen <= 2 && info[0].IsNumber() && (argsLen == 1 || info[1].IsString())) {
+        auto ordering = static_cast<llvm::AtomicOrdering>(info[0].As<Napi::Number>().Int32Value());
+        const std::string &name = argsLen == 2 ? std::string(info[1].As<Napi::String>()) : "";
+        llvm::FenceInst *inst = builder->CreateFence(ordering, llvm::SyncScope::System, name);
+        return FenceInst::New(env, inst);
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateFence);
+}
+
+template<llvm::CallInst *(llvm::IRBuilderBase::*method)(llvm::Value *, llvm::MaybeAlign, llvm::Value *, llvm::MaybeAlign, llvm::Value *, bool,
+                                                         const llvm::AAMDNodes &)>
+static Napi::Value createMemTransfer(const Napi::CallbackInfo &info, LLVMIRBuilder *builder, const char *errMsg) {
+    Napi::Env env = info.Env();
+    unsigned argsLen = info.Length();
+    if ((argsLen == 5 || argsLen == 6 && info[5].IsBoolean()) &&
+        Value::IsClassOf(info[0]) && info[1].IsNumber() && Value::IsClassOf(info[2]) && info[3].IsNumber() && Value::IsClassOf(info[4])) {
+        llvm::Value *dst = Value::Extract(info[0]);
+        unsigned dstAlign = info[1].As<Napi::Number>().Uint32Value();
+        llvm::Value *src = Value::Extract(info[2]);
+        unsigned srcAlign = info[3].As<Napi::Number>().Uint32Value();
+        llvm::Value *size = Value::Extract(info[4]);
+        bool isVolatile = argsLen == 6 && info[5].As<Napi::Boolean>();
+        llvm::CallInst *inst = (builder->*method)(dst, llvm::MaybeAlign(dstAlign), src, llvm::MaybeAlign(srcAlign), size, isVolatile, llvm::AAMDNodes());
+        return CallInst::New(env, inst);
+    }
+    throw Napi::TypeError::New(env, errMsg);
+}
+
+Napi::Value IRBuilder::CreateMemCpy(const Napi::CallbackInfo &info) {
+    return createMemTransfer<&llvm::IRBuilderBase::CreateMemCpy>(info, getLLVMPrimitive(), ErrMsg::Class::IRBuilder::CreateMemCpy);
+}
+
+Napi::Value IRBuilder::CreateMemMove(const Napi::CallbackInfo &info) {
+    return createMemTransfer<&llvm::IRBuilderBase::CreateMemMove>(info, getLLVMPrimitive(), ErrMsg::Class::IRBuilder::CreateMemMove);
+}
+
+Napi::Value IRBuilder::CreateMemSet(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    unsigned argsLen = info.Length();
+    if ((argsLen == 4 || argsLen == 5 && info[4].IsBoolean()) &&
+        Value::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && Value::IsClassOf(info[2]) && info[3].IsNumber()) {
+        llvm::Value *ptr = Value::Extract(info[0]);
+        llvm::Value *val = Value::Extract(info[1]);
+        llvm::Value *size = Value::Extract(info[2]);
+        unsigned align = info[3].As<Napi::Number>().Uint32Value();
+        bool isVolatile = argsLen == 5 && info[4].As<Napi::Boolean>();
+        llvm::CallInst *inst = builder->CreateMemSet(ptr, val, size, llvm::MaybeAlign(align), isVolatile);
+        return CallInst::New(env, inst);
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateMemSet);
 }
