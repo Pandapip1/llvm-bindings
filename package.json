@@ -39,7 +39,7 @@
     "dependencies": {
         "bindings": "^1.5.0",
         "cmake-js": "^9.0.0",
-        "node-addon-api": "^8.6.0"
+        "node-addon-api": "git+https://github.com/Pandapip1/node-addon-api.git#034cd6968fd433400cc01c663fc8cddac246ffb4"
     },
     "devDependencies": {
         "@types/bindings": "^1.5.5",
