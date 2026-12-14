@@ -2,6 +2,7 @@ import llvm from '../..';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { spawnSync } from 'child_process';
 
 // Build a minimal valid module targeting x86_64
 function buildFibonacciModule(context: llvm.LLVMContext): llvm.Module {
@@ -124,5 +125,22 @@ describe('Test TargetMachine', () => {
         expect(() =>
             machine!.emitToFile(module, invalidPath, llvm.CodeGenFileType.Object),
         ).toThrow();
+    });
+
+    test('Test createTargetMachine throws when the target machine is not registered', () => {
+        const script = [
+            `const llvm = require('bindings')({ bindings: 'llvm-bindings', module_root: ${JSON.stringify(path.resolve(__dirname, '../..'))} });`,
+            'llvm.InitializeAllTargetInfos();',
+            "const target = llvm.TargetRegistry.lookupTarget('x86_64-unknown-unknown');",
+            'try {',
+            "    target.createTargetMachine('x86_64-unknown-unknown', 'generic');",
+            "    console.log('no error');",
+            '} catch (error) {',
+            '    console.log(error.message);',
+            '}',
+        ].join('\n');
+        const result = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8' });
+        expect(result.status).toBe(0);
+        expect(result.stdout).toContain('cannot create a TargetMachine for x86_64-unknown-unknown');
     });
 });
