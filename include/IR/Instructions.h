@@ -694,6 +694,8 @@ public:
 private:
     llvm::CatchSwitchInst *catchSwitchInst = nullptr;
 
+    void addHandler(const Napi::CallbackInfo &info);
+
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);

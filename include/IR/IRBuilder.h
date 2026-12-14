@@ -208,6 +208,16 @@ private:
 
     Napi::Value CreateResume(const Napi::CallbackInfo &info);
 
+    Napi::Value CreateCleanupRet(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateCatchSwitch(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateCatchPad(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateCleanupPad(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateCatchRet(const Napi::CallbackInfo &info);
+
     Napi::Value CreateUnreachable(const Napi::CallbackInfo &info);
 
     //===--------------------------------------------------------------------===//

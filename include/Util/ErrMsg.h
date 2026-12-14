@@ -150,6 +150,10 @@ namespace ErrMsg {
             constexpr const char *constructor = "ConstantExpr.constructor needs to be called with new (external: Napi::External<llvm::ConstantExpr>)";
             constexpr const char *getBitCast = "ConstantExpr.getBitCast needs to be called with (constant: Constant, type: Type)";
         }
+        namespace ConstantTokenNone {
+            constexpr const char *constructor = "ConstantTokenNone.constructor needs to be called with new (external: Napi::External<llvm::ConstantTokenNone>)";
+            constexpr const char *get = "ConstantTokenNone.get needs to be called with (context: LLVMContext)";
+        }
         namespace UndefValue {
             constexpr const char *constructor = "UndefValue.constructor needs to be called with new (external: Napi::External<llvm::UndefValue>)";
             constexpr const char *get = "UndefValue.get needs to be called with (type: Type)";
@@ -307,6 +311,7 @@ namespace ErrMsg {
         namespace CatchSwitchInst {
             constexpr const char *constructor = "CatchSwitchInst.constructor needs to be called with new (external: Napi::External<llvm::CatchSwitchInst>)";
             constexpr const char *setDebugLoc = "CatchSwitchInst.setDebugLoc needs to be called with: (location: DebugLoc)";
+            constexpr const char *addHandler = "CatchSwitchInst.addHandler needs to be called with: (dest: BasicBlock)";
         }
         namespace CleanupPadInst {
             constexpr const char *constructor = "CleanupPadInst.constructor needs to be called with new (external: Napi::External<llvm::CleanupPadInst>)";
@@ -424,6 +429,11 @@ namespace ErrMsg {
                                                  "\n\t - (funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, name?: string)"
                                                  "\n\t - (funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string)";
             constexpr const char *CreateResume = "IRBuilder.CreateRet needs to be called with: (exn: Value)";
+            constexpr const char *CreateCleanupRet = "IRBuilder.CreateCleanupRet needs to be called with: (cleanupPad: CleanupPadInst, unwindBB?: BasicBlock | null)";
+            constexpr const char *CreateCatchSwitch = "IRBuilder.CreateCatchSwitch needs to be called with: (parentPad: Value, unwindBB: BasicBlock | null, numHandlers: number, name?: string)";
+            constexpr const char *CreateCatchPad = "IRBuilder.CreateCatchPad needs to be called with: (parentPad: Value, args?: Value[], name?: string)";
+            constexpr const char *CreateCleanupPad = "IRBuilder.CreateCleanupPad needs to be called with: (parentPad: Value, args?: Value[], name?: string)";
+            constexpr const char *CreateCatchRet = "IRBuilder.CreateCatchRet needs to be called with: (catchPad: CatchPadInst, bb: BasicBlock)";
 
             constexpr const char *CreateBinOpFactory = "IRBuilder.[CreateBinaryOperation] needs to be called with: (lhs: Value, rhs: Value, name?: string)";
             constexpr const char *CreateUnOpFactory = "IRBuilder.[CreateUnaryOperation] needs to be called with: (value: Value, name?: string)";

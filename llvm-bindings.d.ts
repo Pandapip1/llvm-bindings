@@ -694,6 +694,14 @@ declare namespace llvm {
         protected constructor();
     }
 
+    class ConstantTokenNone extends Constant {
+        public static get(context: LLVMContext): ConstantTokenNone;
+
+        public getType(): Type;
+
+        protected constructor();
+    }
+
     class UndefValue extends Constant {
         public static get(type: Type): UndefValue;
 
@@ -1179,6 +1187,8 @@ declare namespace llvm {
     }
 
     class CatchSwitchInst extends Instruction {
+        public addHandler(dest: BasicBlock): void;
+
         // duplicated
         public getType(): Type;
 
@@ -1706,6 +1716,16 @@ declare namespace llvm {
         public CreateInsertValue(agg: Value, value: Value, idxs: number[], name?: string): Value;
 
         public CreateLandingPad(type: Type, numClauses: number, name?: string): LandingPadInst;
+
+        public CreateCatchSwitch(parentPad: Value, unwindBB: BasicBlock | null, numHandlers: number, name?: string): CatchSwitchInst;
+
+        public CreateCatchPad(parentPad: Value, args?: Value[], name?: string): CatchPadInst;
+
+        public CreateCleanupPad(parentPad: Value, args?: Value[], name?: string): CleanupPadInst;
+
+        public CreateCatchRet(catchPad: CatchPadInst, bb: BasicBlock): CatchReturnInst;
+
+        public CreateCleanupRet(cleanupPad: CleanupPadInst, unwindBB?: BasicBlock | null): CleanupReturnInst;
 
         //===--------------------------------------------------------------------===//
         // Utility creation methods

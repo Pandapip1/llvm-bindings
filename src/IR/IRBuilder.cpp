@@ -68,6 +68,11 @@ void IRBuilder::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("CreateIndirectBr", &IRBuilder::CreateIndirectBr),
             InstanceMethod("CreateInvoke", &IRBuilder::CreateInvoke),
             InstanceMethod("CreateResume", &IRBuilder::CreateResume),
+            InstanceMethod("CreateCleanupRet", &IRBuilder::CreateCleanupRet),
+            InstanceMethod("CreateCatchSwitch", &IRBuilder::CreateCatchSwitch),
+            InstanceMethod("CreateCatchPad", &IRBuilder::CreateCatchPad),
+            InstanceMethod("CreateCleanupPad", &IRBuilder::CreateCleanupPad),
+            InstanceMethod("CreateCatchRet", &IRBuilder::CreateCatchRet),
             InstanceMethod("CreateUnreachable", &IRBuilder::CreateUnreachable),
 
             //===--------------------------------------------------------------------===//
@@ -574,6 +579,80 @@ Napi::Value IRBuilder::CreateResume(const Napi::CallbackInfo &info) {
         return ResumeInst::New(info.Env(), resumeInst);
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateResume);
+}
+
+Napi::Value IRBuilder::CreateCleanupRet(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    unsigned argsLen = info.Length();
+    if ((argsLen == 1 || argsLen == 2 && BasicBlock::IsClassOf(info[1])) && CleanupPadInst::IsClassOf(info[0]) && !info[0].IsNull()) {
+        llvm::CleanupPadInst *cleanupPad = CleanupPadInst::Extract(info[0]);
+        llvm::BasicBlock *unwindBB = argsLen == 2 ? BasicBlock::Extract(info[1]) : nullptr;
+        return CleanupReturnInst::New(env, builder->CreateCleanupRet(cleanupPad, unwindBB));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateCleanupRet);
+}
+
+Napi::Value IRBuilder::CreateCatchSwitch(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    unsigned argsLen = info.Length();
+    if ((argsLen == 3 || argsLen == 4 && info[3].IsString()) && Value::IsClassOf(info[0]) && !info[0].IsNull() &&
+        BasicBlock::IsClassOf(info[1]) && info[2].IsNumber()) {
+        llvm::Value *parentPad = Value::Extract(info[0]);
+        llvm::BasicBlock *unwindBB = BasicBlock::Extract(info[1]);
+        unsigned numHandlers = info[2].As<Napi::Number>().Uint32Value();
+        const std::string &name = argsLen == 4 ? std::string(info[3].As<Napi::String>()) : "";
+        return CatchSwitchInst::New(env, builder->CreateCatchSwitch(parentPad, unwindBB, numHandlers, name));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateCatchSwitch);
+}
+
+static bool extractPadArgs(const Napi::CallbackInfo &info, std::vector<llvm::Value *> &args, std::string &name) {
+    unsigned argsLen = info.Length();
+    if (argsLen < 1 || argsLen > 3 || !Value::IsClassOf(info[0]) || info[0].IsNull() ||
+        argsLen >= 2 && !info[1].IsArray() || argsLen == 3 && !info[2].IsString()) {
+        return false;
+    }
+    if (argsLen >= 2) {
+        auto argArray = info[1].As<Napi::Array>();
+        for (unsigned i = 0; i < argArray.Length(); ++i) {
+            if (!Value::IsClassOf(argArray.Get(i)) || argArray.Get(i).IsNull()) {
+                return false;
+            }
+            args.push_back(Value::Extract(argArray.Get(i)));
+        }
+    }
+    name = argsLen == 3 ? std::string(info[2].As<Napi::String>()) : "";
+    return true;
+}
+
+Napi::Value IRBuilder::CreateCatchPad(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    std::vector<llvm::Value *> args;
+    std::string name;
+    if (extractPadArgs(info, args, name)) {
+        return CatchPadInst::New(env, builder->CreateCatchPad(Value::Extract(info[0]), args, name));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateCatchPad);
+}
+
+Napi::Value IRBuilder::CreateCleanupPad(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    std::vector<llvm::Value *> args;
+    std::string name;
+    if (extractPadArgs(info, args, name)) {
+        return CleanupPadInst::New(env, builder->CreateCleanupPad(Value::Extract(info[0]), args, name));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateCleanupPad);
+}
+
+Napi::Value IRBuilder::CreateCatchRet(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 2 && CatchPadInst::IsClassOf(info[0]) && !info[0].IsNull() && BasicBlock::IsClassOf(info[1]) && !info[1].IsNull()) {
+        llvm::CatchPadInst *catchPad = CatchPadInst::Extract(info[0]);
+        llvm::BasicBlock *bb = BasicBlock::Extract(info[1]);
+        return CatchReturnInst::New(env, builder->CreateCatchRet(catchPad, bb));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateCatchRet);
 }
 
 Napi::Value IRBuilder::CreateUnreachable(const Napi::CallbackInfo &info) {
