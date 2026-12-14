@@ -2283,6 +2283,41 @@ declare namespace llvm {
         public constructor();
     }
 
+    /**
+     * ORC LLJIT for the host process. Symbols the JITed code does not define resolve to the host process.
+     * Call InitializeNativeTarget() and InitializeNativeTargetAsmPrinter() first.
+     */
+    class LLJIT {
+        public constructor();
+
+        public getTargetTriple(): string;
+
+        public getDataLayoutStr(): string;
+
+        /** Compiles a copy of the module (in a context the JIT owns); the module stays usable. */
+        public addModule(module: Module): void;
+
+        /** Defines an absolute symbol, such as a function of the host program, for JITed code to use. */
+        public defineSymbol(name: string, address: bigint): void;
+
+        /** The address of a JITed or host symbol, compiling it if needed. Throws if it cannot be resolved. */
+        public lookup(name: string): bigint;
+
+        /** Calls `int name(int argc, char **argv)` with the given arguments. */
+        public runAsMain(name: string, args: string[]): number;
+
+        /** Calls `int name(void)`. */
+        public runAsVoidFunction(name: string): number;
+
+        /** Calls `int name(int)`. */
+        public runAsIntFunction(name: string, arg: number): number;
+
+        /** Frees the JIT and the code it compiled. Throws if already disposed. */
+        public dispose(): void;
+
+        public [Symbol.dispose](): void;
+    }
+
     class TargetMachine {
         public createDataLayout(): DataLayout;
 
