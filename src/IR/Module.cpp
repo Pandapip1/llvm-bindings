@@ -163,7 +163,11 @@ void Module::setDataLayout(const Napi::CallbackInfo &info) {
     if (info.Length() == 1) {
         if (info[0].IsString()) {
             const std::string &desc = info[0].As<Napi::String>();
-            getLLVMPrimitive()->setDataLayout(desc);
+            llvm::Expected<llvm::DataLayout> parsed = llvm::DataLayout::parse(desc);
+            if (!parsed) {
+                throw Napi::Error::New(env, "Module.setDataLayout: " + llvm::toString(parsed.takeError()));
+            }
+            getLLVMPrimitive()->setDataLayout(*parsed);
             return;
         } else if (DataLayout::IsClassOf(info[0])) {
             llvm::DataLayout &dl = DataLayout::Extract(info[0]);

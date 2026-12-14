@@ -8,12 +8,23 @@ Napi::Value getDeclaration(const Napi::CallbackInfo &info) {
         argsLen == 3 && Module::IsClassOf(info[0]) && info[1].IsNumber() && info[2].IsArray()) {
         llvm::Module *module = Module::Extract(info[0]);
         llvm::Intrinsic::ID id = static_cast<llvm::Intrinsic::ID>(info[1].As<Napi::Number>().Uint32Value());
+        if (id == llvm::Intrinsic::not_intrinsic || id >= llvm::Intrinsic::num_intrinsics) {
+            throw Napi::RangeError::New(env, "Intrinsic.getDeclaration: " + std::to_string(id) + " is not an intrinsic ID");
+        }
+        bool hasTypes = argsLen == 3 && info[2].As<Napi::Array>().Length() > 0;
+        if (llvm::Intrinsic::isOverloaded(id) != hasTypes) {
+            throw Napi::TypeError::New(env, "Intrinsic.getDeclaration: " + llvm::Intrinsic::getBaseName(id).str() +
+                                            (hasTypes ? " is not overloaded and takes no types" : " is overloaded and needs its overload types"));
+        }
         llvm::Function *function;
         if (argsLen == 3) {
             auto types = info[2].As<Napi::Array>();
             unsigned numTypes = types.Length();
             std::vector<llvm::Type *> paramTypes(numTypes);
             for (unsigned i = 0; i < numTypes; ++i) {
+                if (!Type::IsClassOf(types.Get(i)) || types.Get(i).IsNull()) {
+                    throw Napi::TypeError::New(env, ErrMsg::Namespace::Intrinsic::getDeclaration);
+                }
                 paramTypes[i] = Type::Extract(types.Get(i));
             }
             function = llvm::Intrinsic::getOrInsertDeclaration(module, id, paramTypes);

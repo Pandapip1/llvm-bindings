@@ -162,6 +162,11 @@ void ModulePassManager::run(const Napi::CallbackInfo &info) {
         throw Napi::TypeError::New(env, "Expected Module argument");
     }
     llvm::Module *module = Module::Extract(info[0]);
+    std::string problems;
+    llvm::raw_string_ostream stream(problems);
+    if (llvm::verifyModule(*module, &stream)) {
+        throw Napi::Error::New(env, "ModulePassManager.run: the module is not valid IR:\n" + problems);
+    }
     MPM.run(*module, MAM);
     // Cached analyses are keyed by the addresses of the module and its functions. Drop them, because a module
     // that is freed later can be replaced by a new one at the same address.
