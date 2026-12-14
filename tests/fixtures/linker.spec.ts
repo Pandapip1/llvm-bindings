@@ -74,7 +74,8 @@ describe('Test Linker', () => {
 
     test('parseIRFile validates its arguments', () => {
         const context = new llvm.LLVMContext();
-        // Wrong argument order. Both classes look the same to TypeScript, so this compiles.
-        expect(() => llvm.parseIRFile('x.ll', context, new llvm.SMDiagnostic())).toThrow('parseIRFile needs to be called with');
+        // Wrong argument order.
+        const parseIRFile = llvm.parseIRFile as any;
+        expect(() => parseIRFile('x.ll', context, new llvm.SMDiagnostic())).toThrow('parseIRFile needs to be called with');
     });
 });

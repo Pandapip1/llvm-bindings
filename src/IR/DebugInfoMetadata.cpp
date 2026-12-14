@@ -35,11 +35,11 @@ DITypeRefArray::DITypeRefArray(const Napi::CallbackInfo &info) : ObjectWrap(info
         throw Napi::TypeError::New(env, ErrMsg::Class::DITypeRefArray::constructor);
     }
     auto external = info[0].As<Napi::External<llvm::DITypeArray>>();
-    array = external.Data();
+    array.reset(external.Data());
 }
 
 llvm::DITypeArray *DITypeRefArray::getLLVMPrimitive() {
-    return array;
+    return array.get();
 }
 
 //===----------------------------------------------------------------------===//
@@ -118,7 +118,7 @@ Napi::Value DINode::New(Napi::Env env, llvm::DINode *node) {
     } else if (llvm::isa<llvm::DIVariable>(node)) {
         return DIVariable::New(env, llvm::cast<llvm::DIVariable>(node));
     }
-    return constructor.New({Napi::External<llvm::DINode>::New(env, node)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DINode>::New(env, node)}), node);
 }
 
 bool DINode::IsClassOf(const Napi::Value &value) {
@@ -171,7 +171,7 @@ Napi::Value DIScope::New(Napi::Env env, llvm::DIScope *scope) {
     } else if (llvm::isa<llvm::DINamespace>(scope)) {
         return DINamespace::New(env, llvm::cast<llvm::DINamespace>(scope));
     }
-    return constructor.New({Napi::External<llvm::DIScope>::New(env, scope)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIScope>::New(env, scope)}), scope);
 }
 
 bool DIScope::IsClassOf(const Napi::Value &value) {
@@ -213,7 +213,7 @@ void DIFile::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIFile::New(Napi::Env env, llvm::DIFile *file) {
-    return constructor.New({Napi::External<llvm::DIFile>::New(env, file)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIFile>::New(env, file)}), file);
 }
 
 bool DIFile::IsClassOf(const Napi::Value &value) {
@@ -264,7 +264,7 @@ Napi::Value DIType::New(Napi::Env env, llvm::DIType *type) {
     } else if (llvm::isa<llvm::DISubroutineType>(type)) {
         return DISubroutineType::New(env, llvm::cast<llvm::DISubroutineType>(type));
     }
-    return constructor.New({Napi::External<llvm::DIType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIType>::New(env, type)}), type);
 }
 
 bool DIType::IsClassOf(const Napi::Value &value) {
@@ -306,7 +306,7 @@ void DIBasicType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIBasicType::New(Napi::Env env, llvm::DIBasicType *type) {
-    return constructor.New({Napi::External<llvm::DIBasicType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIBasicType>::New(env, type)}), type);
 }
 
 bool DIBasicType::IsClassOf(const Napi::Value &value) {
@@ -348,7 +348,7 @@ void DIDerivedType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIDerivedType::New(Napi::Env env, llvm::DIDerivedType *type) {
-    return constructor.New({Napi::External<llvm::DIDerivedType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIDerivedType>::New(env, type)}), type);
 }
 
 bool DIDerivedType::IsClassOf(const Napi::Value &value) {
@@ -390,7 +390,7 @@ void DICompositeType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DICompositeType::New(Napi::Env env, llvm::DICompositeType *type) {
-    return constructor.New({Napi::External<llvm::DICompositeType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DICompositeType>::New(env, type)}), type);
 }
 
 bool DICompositeType::IsClassOf(const Napi::Value &value) {
@@ -432,7 +432,7 @@ void DISubroutineType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DISubroutineType::New(Napi::Env env, llvm::DISubroutineType *type) {
-    return constructor.New({Napi::External<llvm::DISubroutineType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DISubroutineType>::New(env, type)}), type);
 }
 
 bool DISubroutineType::IsClassOf(const Napi::Value &value) {
@@ -475,7 +475,7 @@ void DICompileUnit::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DICompileUnit::New(Napi::Env env, llvm::DICompileUnit *unit) {
-    return constructor.New({Napi::External<llvm::DICompileUnit>::New(env, unit)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DICompileUnit>::New(env, unit)}), unit);
 }
 
 bool DICompileUnit::IsClassOf(const Napi::Value &value) {
@@ -526,7 +526,7 @@ Napi::Value DILocalScope::New(Napi::Env env, llvm::DILocalScope *scope) {
     } else if (llvm::isa<llvm::DISubprogram>(scope)) {
         return DISubprogram::New(env, llvm::cast<llvm::DISubprogram>(scope));
     }
-    return constructor.New({Napi::External<llvm::DILocalScope>::New(env, scope)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DILocalScope>::New(env, scope)}), scope);
 }
 
 bool DILocalScope::IsClassOf(const Napi::Value &value) {
@@ -569,7 +569,7 @@ void DILocation::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DILocation::New(Napi::Env env, llvm::DILocation *location) {
-    return constructor.New({Napi::External<llvm::DILocation>::New(env, location)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DILocation>::New(env, location)}), location);
 }
 
 bool DILocation::IsClassOf(const Napi::Value &value) {
@@ -631,7 +631,7 @@ void DISubprogram::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DISubprogram::New(Napi::Env env, llvm::DISubprogram *subProgram) {
-    return constructor.New({Napi::External<llvm::DISubprogram>::New(env, subProgram)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DISubprogram>::New(env, subProgram)}), subProgram);
 }
 
 bool DISubprogram::IsClassOf(const Napi::Value &value) {
@@ -676,7 +676,7 @@ Napi::Value DILexicalBlock::New(Napi::Env env, llvm::DILexicalBlock *block) {
     if (llvm::isa<llvm::DISubprogram>(block)) {
         return DISubprogram::New(env, llvm::cast<llvm::DISubprogram>(block));
     }
-    return constructor.New({Napi::External<llvm::DILexicalBlock>::New(env, block)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DILexicalBlock>::New(env, block)}), block);
 }
 
 bool DILexicalBlock::IsClassOf(const Napi::Value &value) {
@@ -718,7 +718,7 @@ void DINamespace::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DINamespace::New(Napi::Env env, llvm::DINamespace *ns) {
-    return constructor.New({Napi::External<llvm::DINamespace>::New(env, ns)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DINamespace>::New(env, ns)}), ns);
 }
 
 bool DINamespace::IsClassOf(const Napi::Value &value) {
@@ -765,7 +765,7 @@ Napi::Value DIVariable::New(Napi::Env env, llvm::DIVariable *variable) {
     } else if (llvm::isa<llvm::DIGlobalVariable>(variable)) {
         return DIGlobalVariable::New(env, llvm::cast<llvm::DIGlobalVariable>(variable));
     }
-    return constructor.New({Napi::External<llvm::DIVariable>::New(env, variable)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIVariable>::New(env, variable)}), variable);
 }
 
 bool DIVariable::IsClassOf(const Napi::Value &value) {
@@ -807,7 +807,7 @@ void DIExpression::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIExpression::New(Napi::Env env, llvm::DIExpression *expression) {
-    return constructor.New({Napi::External<llvm::DIExpression>::New(env, expression)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIExpression>::New(env, expression)}), expression);
 }
 
 bool DIExpression::IsClassOf(const Napi::Value &value) {
@@ -849,7 +849,7 @@ void DIGlobalVariable::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIGlobalVariable::New(Napi::Env env, llvm::DIGlobalVariable *variable) {
-    return constructor.New({Napi::External<llvm::DIGlobalVariable>::New(env, variable)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIGlobalVariable>::New(env, variable)}), variable);
 }
 
 bool DIGlobalVariable::IsClassOf(const Napi::Value &value) {
@@ -891,7 +891,7 @@ void DILocalVariable::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DILocalVariable::New(Napi::Env env, llvm::DILocalVariable *variable) {
-    return constructor.New({Napi::External<llvm::DILocalVariable>::New(env, variable)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DILocalVariable>::New(env, variable)}), variable);
 }
 
 bool DILocalVariable::IsClassOf(const Napi::Value &value) {
@@ -933,7 +933,7 @@ void DIGlobalVariableExpression::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Value DIGlobalVariableExpression::New(Napi::Env env, llvm::DIGlobalVariableExpression *expression) {
-    return constructor.New({Napi::External<llvm::DIGlobalVariableExpression>::New(env, expression)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::DIGlobalVariableExpression>::New(env, expression)}), expression);
 }
 
 bool DIGlobalVariableExpression::IsClassOf(const Napi::Value &value) {

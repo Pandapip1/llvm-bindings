@@ -94,6 +94,11 @@ declare namespace llvm {
 
     class LLVMContext {
         public constructor();
+
+        /** Releases this object's hold on the LLVM object. It is freed once nothing that refers to it is left. Throws if already disposed. */
+        public dispose(): void;
+
+        public [Symbol.dispose](): void;
     }
 
     class Attribute {
@@ -232,6 +237,11 @@ declare namespace llvm {
 
         // customized
         public print(): string;
+
+        /** Releases this object's hold on the LLVM object. It is freed once nothing that refers to it is left. Throws if already disposed. */
+        public dispose(): void;
+
+        public [Symbol.dispose](): void;
     }
 
     class Type {
@@ -2279,6 +2289,11 @@ declare namespace llvm {
         public emitToFile(module: Module, filePath: string, fileType: number): void;
 
         public emitToBuffer(module: Module, fileType: number): Buffer;
+
+        /** Releases this object's hold on the LLVM object. It is freed once nothing that refers to it is left. Throws if already disposed. */
+        public dispose(): void;
+
+        public [Symbol.dispose](): void;
 
         protected constructor();
     }

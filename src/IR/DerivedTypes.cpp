@@ -21,7 +21,7 @@ void IntegerType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object IntegerType::New(Napi::Env env, llvm::IntegerType *type) {
-    return constructor.New({Napi::External<llvm::IntegerType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::IntegerType>::New(env, type)}), type);
 }
 
 bool IntegerType::IsClassOf(const Napi::Value &value) {
@@ -98,7 +98,7 @@ void FunctionType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FunctionType::New(Napi::Env env, llvm::FunctionType *type) {
-    return constructor.New({Napi::External<llvm::FunctionType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FunctionType>::New(env, type)}), type);
 }
 
 bool FunctionType::IsClassOf(const Napi::Value &value) {
@@ -174,7 +174,7 @@ void FunctionCallee::Init(Napi::Env env, Napi::Object &exports) {
 
 Napi::Object FunctionCallee::New(Napi::Env env, llvm::FunctionCallee callee) {
     tmpCallee = callee;
-    return constructor.New({});
+    return KeepOwnerAlive(constructor.New({}), callee.getCallee());
 }
 
 bool FunctionCallee::IsClassOf(const Napi::Value &value) {
@@ -241,7 +241,7 @@ void StructType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object StructType::New(Napi::Env env, llvm::StructType *type) {
-    return constructor.New({Napi::External<llvm::StructType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::StructType>::New(env, type)}), type);
 }
 
 bool StructType::IsClassOf(const Napi::Value &value) {
@@ -434,7 +434,7 @@ void ArrayType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ArrayType::New(Napi::Env env, llvm::ArrayType *type) {
-    return constructor.New({Napi::External<llvm::ArrayType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ArrayType>::New(env, type)}), type);
 }
 
 bool ArrayType::IsClassOf(const Napi::Value &value) {
@@ -518,7 +518,7 @@ void VectorType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object VectorType::New(Napi::Env env, llvm::VectorType *type) {
-    return constructor.New({Napi::External<llvm::VectorType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::VectorType>::New(env, type)}), type);
 }
 
 bool VectorType::IsClassOf(const Napi::Value &value) {
@@ -581,7 +581,7 @@ void PointerType::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object PointerType::New(Napi::Env env, llvm::PointerType *type) {
-    return constructor.New({Napi::External<llvm::PointerType>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::PointerType>::New(env, type)}), type);
 }
 
 bool PointerType::IsClassOf(const Napi::Value &value) {

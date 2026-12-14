@@ -23,7 +23,7 @@ APFloat::APFloat(const Napi::CallbackInfo &info) : ObjectWrap(info) {
         throw Napi::TypeError::New(env, ErrMsg::Class::APFloat::constructor);
     }
     double value = info[0].As<Napi::Number>();
-    apFloat = new llvm::APFloat(value);
+    apFloat = std::make_unique<llvm::APFloat>(value);
 }
 
 llvm::APFloat &APFloat::getLLVMPrimitive() {

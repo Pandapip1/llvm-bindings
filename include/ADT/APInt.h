@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/ADT/APInt.h>
 
@@ -18,5 +19,5 @@ public:
     llvm::APInt &getLLVMPrimitive();
 
 private:
-    llvm::APInt *apInt = nullptr;
+    std::unique_ptr<llvm::APInt> apInt;
 };

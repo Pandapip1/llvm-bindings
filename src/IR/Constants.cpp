@@ -43,7 +43,7 @@ Napi::Object Constant::New(Napi::Env env, llvm::Constant *constant) {
         return UndefValue::New(env, llvm::cast<llvm::UndefValue>(constant));
     }
     // TODO: more structured clearly
-    return constructor.New({Napi::External<llvm::Constant>::New(env, constant)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Constant>::New(env, constant)}), constant);
 }
 
 bool Constant::IsClassOf(const Napi::Value &value) {
@@ -143,7 +143,7 @@ void ConstantInt::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantInt::New(Napi::Env env, llvm::ConstantInt *constantInt) {
-    return constructor.New({Napi::External<llvm::ConstantInt>::New(env, constantInt)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantInt>::New(env, constantInt)}), constantInt);
 }
 
 bool ConstantInt::IsClassOf(const Napi::Value &value) {
@@ -220,7 +220,7 @@ void ConstantFP::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantFP::New(Napi::Env env, llvm::ConstantFP *constantFP) {
-    return constructor.New({Napi::External<llvm::ConstantFP>::New(env, constantFP)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantFP>::New(env, constantFP)}), constantFP);
 }
 
 bool ConstantFP::IsClassOf(const Napi::Value &value) {
@@ -309,7 +309,7 @@ void ConstantArray::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantArray::New(Napi::Env env, llvm::ConstantArray *constantArray) {
-    return constructor.New({Napi::External<llvm::ConstantArray>::New(env, constantArray)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantArray>::New(env, constantArray)}), constantArray);
 }
 
 bool ConstantArray::IsClassOf(const Napi::Value &value) {
@@ -375,7 +375,7 @@ void ConstantStruct::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantStruct::New(Napi::Env env, llvm::ConstantStruct *constantStruct) {
-    return constructor.New({Napi::External<llvm::ConstantStruct>::New(env, constantStruct)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantStruct>::New(env, constantStruct)}), constantStruct);
 }
 
 bool ConstantStruct::IsClassOf(const Napi::Value &value) {
@@ -441,7 +441,7 @@ void ConstantPointerNull::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantPointerNull::New(Napi::Env env, llvm::ConstantPointerNull *constantPointerNull) {
-    return constructor.New({Napi::External<llvm::ConstantPointerNull>::New(env, constantPointerNull)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantPointerNull>::New(env, constantPointerNull)}), constantPointerNull);
 }
 
 bool ConstantPointerNull::IsClassOf(const Napi::Value &value) {
@@ -501,7 +501,7 @@ void ConstantDataArray::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantDataArray::New(Napi::Env env, llvm::ConstantDataArray *constantDataArray) {
-    return constructor.New({Napi::External<llvm::ConstantDataArray>::New(env, constantDataArray)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantDataArray>::New(env, constantDataArray)}), constantDataArray);
 }
 
 bool ConstantDataArray::IsClassOf(const Napi::Value &value) {
@@ -584,7 +584,7 @@ void ConstantExpr::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantExpr::New(Napi::Env env, llvm::ConstantExpr *constantExpr) {
-    return constructor.New({Napi::External<llvm::ConstantExpr>::New(env, constantExpr)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantExpr>::New(env, constantExpr)}), constantExpr);
 }
 
 bool ConstantExpr::IsClassOf(const Napi::Value &value) {
@@ -642,7 +642,7 @@ void UndefValue::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object UndefValue::New(Napi::Env env, llvm::UndefValue *undefValue) {
-    return constructor.New({Napi::External<llvm::UndefValue>::New(env, undefValue)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::UndefValue>::New(env, undefValue)}), undefValue);
 }
 
 bool UndefValue::IsClassOf(const Napi::Value &value) {

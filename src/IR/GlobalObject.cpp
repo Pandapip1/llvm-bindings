@@ -19,7 +19,7 @@ Napi::Object GlobalObject::New(Napi::Env env, llvm::GlobalObject *globalObject) 
     } else if (llvm::isa<llvm::GlobalVariable>(globalObject)) {
         return GlobalVariable::New(env, llvm::cast<llvm::GlobalVariable>(globalObject));
     }
-    return constructor.New({Napi::External<llvm::GlobalObject>::New(env, globalObject)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::GlobalObject>::New(env, globalObject)}), globalObject);
 }
 
 bool GlobalObject::IsClassOf(const Napi::Value &value) {

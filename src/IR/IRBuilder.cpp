@@ -214,16 +214,20 @@ IRBuilder::IRBuilder(const Napi::CallbackInfo &info) : ObjectWrap(info) {
         unsigned argsLen = info.Length();
         if (argsLen == 1) {
             if (LLVMContext::IsClassOf(info[0])) {
-                llvm::LLVMContext &context = LLVMContext::Extract(info[0]);
-                builder = new llvm::IRBuilder(context);
+                context = LLVMContext::ExtractOwner(info[0]);
+                builder = std::make_unique<LLVMIRBuilder>(*context);
                 return;
             } else if (BasicBlock::IsClassOf(info[0])) {
                 llvm::BasicBlock *theBB = BasicBlock::Extract(info[0]);
-                builder = new llvm::IRBuilder(theBB);
+                context = FindContextOwner(env, &theBB->getContext());
+                insertPointOwner = FindOwner(env, theBB);
+                builder = std::make_unique<LLVMIRBuilder>(theBB);
                 return;
             } else if (Instruction::IsClassOf(info[0])) {
                 llvm::Instruction *ip = Instruction::Extract(info[0]);
-                builder = new llvm::IRBuilder(ip);
+                context = FindContextOwner(env, &ip->getContext());
+                insertPointOwner = FindOwner(env, ip);
+                builder = std::make_unique<LLVMIRBuilder>(ip);
                 return;
             }
         }
@@ -232,7 +236,7 @@ IRBuilder::IRBuilder(const Napi::CallbackInfo &info) : ObjectWrap(info) {
 }
 
 LLVMIRBuilder *IRBuilder::getLLVMPrimitive() {
-    return builder;
+    return builder.get();
 }
 
 //===--------------------------------------------------------------------===//
@@ -256,10 +260,12 @@ void IRBuilder::SetInsertPoint(const Napi::CallbackInfo &info) {
     if (info.Length() >= 1) {
         if (BasicBlock::IsClassOf(info[0])) {
             llvm::BasicBlock *bb = BasicBlock::Extract(info[0]);
+            insertPointOwner = FindOwner(info.Env(), bb);
             builder->SetInsertPoint(bb);
             return;
         } else if (Instruction::IsClassOf(info[0])) {
             llvm::Instruction *inst = Instruction::Extract(info[0]);
+            insertPointOwner = FindOwner(info.Env(), inst);
             builder->SetInsertPoint(inst);
             return;
         }
@@ -330,7 +336,9 @@ Napi::Value IRBuilder::saveAndClearIP(const Napi::CallbackInfo &info) {
 
 void IRBuilder::restoreIP(const Napi::CallbackInfo &info) {
     if (info.Length() == 1 && InsertPoint::IsClassOf(info[0])) {
-        builder->restoreIP(InsertPoint::Extract(info[0]));
+        llvm::IRBuilderBase::InsertPoint insertPoint = InsertPoint::Extract(info[0]);
+        insertPointOwner = insertPoint.isSet() ? FindOwner(info.Env(), insertPoint.getBlock()) : nullptr;
+        builder->restoreIP(insertPoint);
         return;
     }
     throw Napi::TypeError::New(info.Env(), ErrMsg::Class::IRBuilder::restoreIP);

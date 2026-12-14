@@ -12,7 +12,7 @@ Napi::Value getIntFactory(const Napi::CallbackInfo &info) { \
     Napi::Env env = info.Env(); \
     if (info.Length() == 1 && info[0].IsNumber()) { \
         unsigned value = info[0].As<Napi::Number>(); \
-        return ConstantInt::New(env, (builder->*method)(value)); \
+        return ConstantInt::New(env, (builder.get()->*method)(value)); \
     } \
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::getIntFactory); \
 }
@@ -27,7 +27,7 @@ Napi::Value binOpFactory(const Napi::CallbackInfo &info) { \
         llvm::Value *lhs = Value::Extract(info[0]); \
         llvm::Value *rhs = Value::Extract(info[1]); \
         const std::string &name = argsLen == 3 ? std::string(info[2].As<Napi::String>()) : ""; \
-        llvm::Value *result = (builder->*method)(lhs, rhs, name, ##__VA_ARGS__); \
+        llvm::Value *result = (builder.get()->*method)(lhs, rhs, name, ##__VA_ARGS__); \
         return Value::New(env, result); \
     } \
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateBinOpFactory); \
@@ -42,7 +42,7 @@ Napi::Value unOpFactory(const Napi::CallbackInfo &info) { \
         argsLen == 2 && Value::IsClassOf(info[0]) && info[1].IsString()) { \
         llvm::Value *value = Value::Extract(info[0]); \
         const std::string &name = argsLen == 2 ? std::string(info[1].As<Napi::String>()) : ""; \
-        llvm::Value *result = (builder->*method)(value, name, ##__VA_ARGS__); \
+        llvm::Value *result = (builder.get()->*method)(value, name, ##__VA_ARGS__); \
         return Value::New(env, result); \
     } \
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateUnOpFactory); \
@@ -99,7 +99,12 @@ public:
     LLVMIRBuilder *getLLVMPrimitive();
 
 private:
-    LLVMIRBuilder *builder = nullptr;
+    std::shared_ptr<llvm::LLVMContext> context;
+
+    // Keeps the module of the current insertion point alive.
+    std::shared_ptr<void> insertPointOwner;
+
+    std::unique_ptr<LLVMIRBuilder> builder;
 
     //===--------------------------------------------------------------------===//
     // Builder configuration methods
@@ -151,7 +156,7 @@ private:
 
     template<GetBoolean method>
     Napi::Value getBoolFactory(const Napi::CallbackInfo &info) {
-        return ConstantInt::New(info.Env(), (builder->*method)());
+        return ConstantInt::New(info.Env(), (builder.get()->*method)());
     }
 
     getIntFactoryMacro(GetInt8)
@@ -172,12 +177,12 @@ private:
 
     template<GetIntType method>
     Napi::Value getIntTypeFactory(const Napi::CallbackInfo &info) {
-        return IntegerType::New(info.Env(), (builder->*method)());
+        return IntegerType::New(info.Env(), (builder.get()->*method)());
     }
 
     template<GetType method>
     Napi::Value getTypeFactory(const Napi::CallbackInfo &info) {
-        return Type::New(info.Env(), (builder->*method)());
+        return Type::New(info.Env(), (builder.get()->*method)());
     }
 
     Napi::Value getIntNTy(const Napi::CallbackInfo &info);

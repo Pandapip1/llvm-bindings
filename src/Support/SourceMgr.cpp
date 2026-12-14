@@ -23,7 +23,7 @@ SMDiagnostic::SMDiagnostic(const Napi::CallbackInfo &info) : Napi::ObjectWrap<SM
     if (!info.IsConstructCall()) {
         throw Napi::TypeError::New(env, ErrMsg::Class::SMDiagnostic::constructor);
     }
-    diagnostic = new llvm::SMDiagnostic();
+    diagnostic = std::make_unique<llvm::SMDiagnostic>();
 }
 
 llvm::SMDiagnostic &SMDiagnostic::getLLVMPrimitive() {

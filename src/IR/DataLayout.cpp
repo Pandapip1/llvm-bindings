@@ -32,9 +32,9 @@ DataLayout::DataLayout(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     }
     if (info[0].IsExternal()) {
         auto external = info[0].As<Napi::External<llvm::DataLayout>>();
-        dataLayout = external.Data();
+        dataLayout.reset(external.Data());
     } else if (info[0].IsString()) {
-        dataLayout = new llvm::DataLayout(std::string(info[0].As<Napi::String>()));
+        dataLayout = std::make_unique<llvm::DataLayout>(std::string(info[0].As<Napi::String>()));
     }
 }
 

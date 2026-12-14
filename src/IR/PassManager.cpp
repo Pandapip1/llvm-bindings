@@ -163,4 +163,10 @@ void ModulePassManager::run(const Napi::CallbackInfo &info) {
     }
     llvm::Module *module = Module::Extract(info[0]);
     MPM.run(*module, MAM);
+    // Cached analyses are keyed by the addresses of the module and its functions. Drop them, because a module
+    // that is freed later can be replaced by a new one at the same address.
+    LAM.clear();
+    FAM.clear();
+    CGAM.clear();
+    MAM.clear();
 }

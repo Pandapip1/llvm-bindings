@@ -148,7 +148,7 @@ Napi::Object Type::New(Napi::Env env, llvm::Type *type) {
     } else if (type->isPointerTy()) {
         return PointerType::New(env, llvm::cast<llvm::PointerType>(type));
     }
-    return constructor.New({Napi::External<llvm::Type>::New(env, type)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Type>::New(env, type)}), type);
 }
 
 bool Type::IsClassOf(const Napi::Value &value) {

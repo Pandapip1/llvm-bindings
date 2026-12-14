@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/IR/DataLayout.h>
 
@@ -20,7 +21,7 @@ public:
     llvm::DataLayout &getLLVMPrimitive();
 
 private:
-    llvm::DataLayout *dataLayout = nullptr;
+    std::unique_ptr<llvm::DataLayout> dataLayout;
 
     Napi::Value getStringRepresentation(const Napi::CallbackInfo &info);
 

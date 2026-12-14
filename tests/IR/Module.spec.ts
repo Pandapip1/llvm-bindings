@@ -360,3 +360,43 @@ describe('Test Module', () => {
         });
     });
 });
+
+describe('Test Module ownership', () => {
+    test('Test llvm.Module.dispose', () => {
+        const module = new llvm.Module('disposed', new llvm.LLVMContext());
+        module.dispose();
+        expect(() => module.getName()).toThrow('Module has been disposed');
+        expect(() => llvm.verifyModule(module)).toThrow('Module has been disposed');
+        expect(() => module.dispose()).toThrow('Module has been disposed');
+    });
+
+    test('Test llvm.Module[Symbol.dispose]', () => {
+        const module = new llvm.Module('disposed', new llvm.LLVMContext());
+        expect(module[Symbol.dispose]).toBe(module.dispose);
+        module[Symbol.dispose]();
+        expect(() => module.getName()).toThrow('Module has been disposed');
+    });
+
+    test('Test functions keep a disposed Module alive', () => {
+        const context = new llvm.LLVMContext();
+        const module = new llvm.Module('alive', context);
+        const func = llvm.Function.Create(llvm.FunctionType.get(llvm.Type.getVoidTy(context), false), llvm.Function.LinkageTypes.ExternalLinkage, 'kept', module);
+        module.dispose();
+        expect(func.getReturnType().isVoidTy()).toBe(true);
+        const parent = llvm.BasicBlock.Create(context, 'entry', func).getModule();
+        expect(parent).toBeInstanceOf(llvm.Module);
+        expect(parent!.getFunction('kept')).toBeInstanceOf(llvm.Function);
+    });
+
+    test('Test a linked Module can still be disposed', () => {
+        const context = new llvm.LLVMContext();
+        const dest = new llvm.Module('dest', context);
+        const src = new llvm.Module('src', context);
+        const moved = llvm.Function.Create(llvm.FunctionType.get(llvm.Type.getVoidTy(context), false), llvm.Function.LinkageTypes.ExternalLinkage, 'moved', src);
+        new llvm.IRBuilder(llvm.BasicBlock.Create(context, 'entry', moved)).CreateRetVoid();
+        expect(llvm.Linker.linkModules(dest, src)).toBe(false);
+        src.dispose();
+        expect(dest.getFunction('moved')).toBeInstanceOf(llvm.Function);
+        dest.dispose();
+    });
+});

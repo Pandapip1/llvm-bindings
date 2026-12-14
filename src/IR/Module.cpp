@@ -33,8 +33,10 @@ void Module::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("getGlobalVariable", &Module::getGlobalVariable),
             InstanceMethod("addModuleFlag", &Module::addModuleFlag),
             InstanceMethod("empty", &Module::empty),
-            InstanceMethod("print", &Module::print)
+            InstanceMethod("print", &Module::print),
+            InstanceMethod("dispose", &Module::dispose)
     });
+    DefineSymbolDispose(env, func);
     constructor = Napi::Persistent(func);
     constructor.SuppressDestruct();
     exports.Set("Module", func);
@@ -45,7 +47,11 @@ bool Module::IsClassOf(const Napi::Value &value) {
 }
 
 Napi::Object Module::New(Napi::Env env, llvm::Module *module) {
-    return constructor.New({Napi::External<llvm::Module>::New(env, module)});
+    return New(env, FindModuleOwner(env, module));
+}
+
+Napi::Object Module::New(Napi::Env env, std::shared_ptr<ModuleOwner> owner) {
+    return constructor.New({Napi::External<std::shared_ptr<ModuleOwner>>::New(env, &owner)});
 }
 
 llvm::Module *Module::Extract(const Napi::Value &value) {
@@ -55,11 +61,14 @@ llvm::Module *Module::Extract(const Napi::Value &value) {
     return Unwrap(value.As<Napi::Object>())->getLLVMPrimitive();
 }
 
-std::unique_ptr<llvm::Module> Module::Consume(const Napi::Value &value) {
+std::shared_ptr<ModuleOwner> Module::ExtractOwner(const Napi::Value &value) {
     Module *wrapper = Unwrap(value.As<Napi::Object>());
-    std::unique_ptr<llvm::Module> owned(wrapper->getLLVMPrimitive());
-    wrapper->consumed = true;
-    return owned;
+    wrapper->getLLVMPrimitive();
+    return wrapper->owner;
+}
+
+std::unique_ptr<llvm::Module> Module::Consume(const Napi::Value &value) {
+    return ExtractOwner(value)->consume();
 }
 
 Module::Module(const Napi::CallbackInfo &info) : ObjectWrap(info) {
@@ -67,13 +76,13 @@ Module::Module(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     if (info.IsConstructCall()) {
         unsigned argsLen = info.Length();
         if (argsLen >= 1 && info[0].IsExternal()) {
-            auto external = info[0].As<Napi::External<llvm::Module>>();
-            module = external.Data();
+            auto external = info[0].As<Napi::External<std::shared_ptr<ModuleOwner>>>();
+            owner = *external.Data();
             return;
         } else if (argsLen >= 2 && info[0].IsString() && LLVMContext::IsClassOf(info[1])) {
             const std::string &moduleID = info[0].As<Napi::String>();
             llvm::LLVMContext &context = LLVMContext::Extract(info[1]);
-            module = new llvm::Module(moduleID, context);
+            owner = CreateModuleOwner(env, std::make_unique<llvm::Module>(moduleID, context));
             return;
         }
     }
@@ -81,10 +90,21 @@ Module::Module(const Napi::CallbackInfo &info) : ObjectWrap(info) {
 }
 
 llvm::Module *Module::getLLVMPrimitive() {
-    if (consumed) {
+    if (!owner) {
+        throw Napi::Error::New(Env(), ErrMsg::Class::Module::disposed);
+    }
+    llvm::Module *module = owner->get();
+    if (!module) {
         throw Napi::Error::New(Env(), ErrMsg::Class::Module::consumed);
     }
     return module;
+}
+
+void Module::dispose(const Napi::CallbackInfo &info) {
+    if (!owner) {
+        throw Napi::Error::New(info.Env(), ErrMsg::Class::Module::disposed);
+    }
+    owner.reset();
 }
 
 Napi::Value Module::getModuleIdentifier(const Napi::CallbackInfo &info) {
@@ -110,8 +130,7 @@ Napi::Value Module::getDataLayoutStr(const Napi::CallbackInfo &info) {
 
 Napi::Value Module::getDataLayout(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    const llvm::DataLayout &dataLayout = getLLVMPrimitive()->getDataLayout();
-    return DataLayout::New(env, const_cast<llvm::DataLayout *>(&dataLayout));
+    return DataLayout::New(env, new llvm::DataLayout(getLLVMPrimitive()->getDataLayout()));
 }
 
 Napi::Value Module::getTargetTriple(const Napi::CallbackInfo &info) {

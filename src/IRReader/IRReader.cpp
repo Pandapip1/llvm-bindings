@@ -13,14 +13,14 @@ Napi::Value parseIRFile(const Napi::CallbackInfo &info) {
         std::string filename = info[0].As<Napi::String>();
         llvm::SMDiagnostic &err = SMDiagnostic::Extract(info[1]);
         llvm::LLVMContext &context = LLVMContext::Extract(info[2]);
-        llvm::Module *module = llvm::parseIRFile(filename, err, context).release();
+        std::unique_ptr<llvm::Module> module = llvm::parseIRFile(filename, err, context);
         if (!module) {
             // Report the diagnostic (file, line, message) like the LLVM tools do,
             // and return null instead of wrapping a null pointer.
             err.print("parseIRFile", llvm::errs());
             return env.Null();
         }
-        return Module::New(env, module);
+        return Module::New(env, CreateModuleOwner(env, std::move(module)));
     }
     throw Napi::TypeError::New(env, ErrMsg::Function::parseIRFile);
 }

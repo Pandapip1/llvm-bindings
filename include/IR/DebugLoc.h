@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/IR/DebugLoc.h>
 
@@ -20,5 +21,5 @@ public:
     llvm::DebugLoc *getLLVMPrimitive();
 
 private:
-    llvm::DebugLoc *location = nullptr;
+    std::unique_ptr<llvm::DebugLoc> location;
 };

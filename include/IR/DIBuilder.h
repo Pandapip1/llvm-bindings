@@ -1,7 +1,9 @@
 #pragma once
 
 #include <napi.h>
+#include <memory>
 #include <llvm/IR/DIBuilder.h>
+#include "Util/Ownership.h"
 
 class DIBuilder : public Napi::ObjectWrap<DIBuilder> {
 public:
@@ -20,7 +22,9 @@ public:
     llvm::DIBuilder *getLLVMPrimitive();
 
 private:
-    llvm::DIBuilder *builder = nullptr;
+    std::shared_ptr<ModuleOwner> module;
+
+    std::unique_ptr<llvm::DIBuilder> builder;
 
     Napi::Value createFile(const Napi::CallbackInfo &info);
 

@@ -29,7 +29,7 @@ Napi::Value Value::New(Napi::Env env, llvm::Value *value) {
     } else if (llvm::isa<llvm::User>(value)) {
         return User::New(env, llvm::cast<llvm::User>(value));
     }
-    return constructor.New({Napi::External<llvm::Value>::New(env, value)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Value>::New(env, value)}), value);
 }
 
 bool Value::IsClassOf(const Napi::Value &value) {
