@@ -804,6 +804,15 @@ declare namespace llvm {
 
         public setPersonalityFn(fn: Constant): void;
 
+        public hasGC(): boolean;
+
+        /** The garbage collector strategy name, or null if none is set. */
+        public getGC(): string | null;
+
+        public setGC(name: string): void;
+
+        public clearGC(): void;
+
         public setDoesNotThrow(): void;
 
         public setSubprogram(subprogram: DISubprogram): void;
@@ -1388,6 +1397,14 @@ declare namespace llvm {
         SequentiallyConsistent: number;
     };
 
+    class OperandBundleDef {
+        public constructor(tag: string, inputs: Value[]);
+
+        public getTag(): string;
+
+        public input_size(): number;
+    }
+
     class IRBuilder {
         public constructor(context: LLVMContext);
         public constructor(theBB: BasicBlock);
@@ -1493,6 +1510,7 @@ declare namespace llvm {
         public CreateInvoke(callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
         public CreateInvoke(callee: FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, name?: string): InvokeInst;
         public CreateInvoke(callee: FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
+        public CreateInvoke(callee: Function | FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], bundles: OperandBundleDef[], name?: string): InvokeInst;
         public CreateInvoke(funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, name?: string): InvokeInst;
         public CreateInvoke(funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
 
@@ -1698,6 +1716,8 @@ declare namespace llvm {
         public CreateCall(callee: FunctionCallee, args: Value[], name?: string): CallInst;
         public CreateCall(funcType: FunctionType, callee: Value, name?: string): CallInst;
         public CreateCall(funcType: FunctionType, callee: Value, args: Value[], name?: string): CallInst;
+        public CreateCall(callee: Function | FunctionCallee, args: Value[], bundles: OperandBundleDef[], name?: string): CallInst;
+        public CreateCall(funcType: FunctionType, callee: Value, args: Value[], bundles: OperandBundleDef[], name?: string): CallInst;
 
         public CreateSelect(cond: Value, trueValue: Value, falseValue: Value, name?: string): Value;
 
@@ -2008,6 +2028,14 @@ declare namespace llvm {
         const exp2: number;
         const expect: number;
         const expect_with_probability: number;
+        const experimental_deoptimize: number;
+        const experimental_gc_relocate: number;
+        const experimental_gc_result: number;
+        const experimental_gc_statepoint: number;
+        const experimental_guard: number;
+        const experimental_patchpoint: number;
+        const experimental_patchpoint_void: number;
+        const experimental_stackmap: number;
         const fabs: number;
         const floor: number;
         const fma: number;
@@ -2236,6 +2264,9 @@ declare namespace llvm {
         const xray_typedevent: number;
 
         function getDeclaration(module: Module, id: number, types?: Type[]): Function;
+
+        /** The intrinsic ID for a name such as "llvm.memcpy", or 0 (not_intrinsic) if there is none. */
+        function lookupIntrinsicID(name: string): number;
     }
 
     /** Returns null (and prints the diagnostic to stderr) if the file cannot be read or parsed. */

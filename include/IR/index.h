@@ -28,5 +28,6 @@
 #include "IR/Intrinsic.h"
 #include "IR/CallingConv.h"
 #include "IR/PassManager.h"
+#include "IR/OperandBundleDef.h"
 
 void InitIR(Napi::Env env, Napi::Object &exports);

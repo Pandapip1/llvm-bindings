@@ -150,6 +150,9 @@ namespace ErrMsg {
             constexpr const char *constructor = "ConstantExpr.constructor needs to be called with new (external: Napi::External<llvm::ConstantExpr>)";
             constexpr const char *getBitCast = "ConstantExpr.getBitCast needs to be called with (constant: Constant, type: Type)";
         }
+        namespace OperandBundleDef {
+            constexpr const char *constructor = "OperandBundleDef.constructor needs to be called with new (tag: string, inputs: Value[])";
+        }
         namespace UndefValue {
             constexpr const char *constructor = "UndefValue.constructor needs to be called with new (external: Napi::External<llvm::UndefValue>)";
             constexpr const char *get = "UndefValue.get needs to be called with (type: Type)";
@@ -171,6 +174,7 @@ namespace ErrMsg {
         namespace Function {
             constexpr const char *constructor = "Function.constructor needs to be called with new (external: Napi::External<llvm::Function>)";
             constexpr const char *Create = "Function.Create needs to be called with: (funcType: FunctionType, linkage: number, name?: string, module?: Module)";
+            constexpr const char *setGC = "Function.setGC needs to be called with (name: string)";
             constexpr const char *getArg = "Function.getArg needs to be called with (i: number)";
             constexpr const char *addBasicBlock = "Function.addBasicBlock needs to be called with (basicBlock: BasicBlock)";
             constexpr const char *insertAfter = "Function.insertAfter needs to be called with (where: BasicBlock, basicBlock: BasicBlock)";
@@ -582,6 +586,7 @@ namespace ErrMsg {
     }
     namespace Namespace::Intrinsic {
         constexpr const char *getDeclaration = "Intrinsic.getDeclaration needs to be called with: (module: Module, id: number, types?: [])";
+        constexpr const char *lookupIntrinsicID = "Intrinsic.lookupIntrinsicID needs to be called with: (name: string)";
     }
     namespace Function {
         constexpr const char *WriteBitcodeToFile = "WriteBitcodeToFile needs to be called with: (module: Module, filename: string)";

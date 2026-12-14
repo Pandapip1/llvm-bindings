@@ -22,6 +22,10 @@ void Function::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("removeDeadConstantUsers", &Function::removeDeadConstantUsers),
             InstanceMethod("hasPersonalityFn", &Function::hasPersonalityFn),
             InstanceMethod("setPersonalityFn", &Function::setPersonalityFn),
+            InstanceMethod("hasGC", &Function::hasGC),
+            InstanceMethod("getGC", &Function::getGC),
+            InstanceMethod("setGC", &Function::setGC),
+            InstanceMethod("clearGC", &Function::clearGC),
             InstanceMethod("setDoesNotThrow", &Function::setDoesNotThrow),
             InstanceMethod("setSubprogram", &Function::setSubprogram),
             InstanceMethod("getSubprogram", &Function::getSubprogram),
@@ -177,6 +181,30 @@ void Function::setPersonalityFn(const Napi::CallbackInfo &info) {
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Function::setPersonalityFn);
+}
+
+Napi::Value Function::hasGC(const Napi::CallbackInfo &info) {
+    return Napi::Boolean::New(info.Env(), function->hasGC());
+}
+
+Napi::Value Function::getGC(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (!function->hasGC()) {
+        return env.Null();
+    }
+    return Napi::String::New(env, function->getGC());
+}
+
+void Function::setGC(const Napi::CallbackInfo &info) {
+    if (info.Length() == 1 && info[0].IsString()) {
+        function->setGC(info[0].As<Napi::String>());
+        return;
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::Function::setGC);
+}
+
+void Function::clearGC(const Napi::CallbackInfo &info) {
+    function->clearGC();
 }
 
 void Function::setDoesNotThrow(const Napi::CallbackInfo &info) {
