@@ -41,6 +41,8 @@ Napi::Object Constant::New(Napi::Env env, llvm::Constant *constant) {
         return ConstantExpr::New(env, llvm::cast<llvm::ConstantExpr>(constant));
     } else if (llvm::isa<llvm::UndefValue>(constant)) {
         return UndefValue::New(env, llvm::cast<llvm::UndefValue>(constant));
+    } else if (llvm::isa<llvm::ConstantTokenNone>(constant)) {
+        return ConstantTokenNone::New(env, llvm::cast<llvm::ConstantTokenNone>(constant));
     }
     // TODO: more structured clearly
     return KeepOwnerAlive(constructor.New({Napi::External<llvm::Constant>::New(env, constant)}), constant);
@@ -623,6 +625,63 @@ Napi::Value ConstantExpr::getBitCast(const Napi::CallbackInfo &info) {
 
 Napi::Value ConstantExpr::getType(const Napi::CallbackInfo &info) {
     return Type::New(info.Env(), constantExpr->getType());
+}
+
+//===----------------------------------------------------------------------===//
+//                        ConstantTokenNone Class
+//===----------------------------------------------------------------------===//
+
+void ConstantTokenNone::Init(Napi::Env env, Napi::Object &exports) {
+    Napi::HandleScope scope(env);
+    Napi::Function func = DefineClass(env, "ConstantTokenNone", {
+            StaticMethod("get", &ConstantTokenNone::get),
+            InstanceMethod("getType", &ConstantTokenNone::getType)
+    });
+    constructor = Napi::Persistent(func);
+    constructor.SuppressDestruct();
+    Inherit(env, constructor.Value(), Constant::constructor.Value());
+    exports.Set("ConstantTokenNone", func);
+}
+
+Napi::Object ConstantTokenNone::New(Napi::Env env, llvm::ConstantTokenNone *tokenNone) {
+    return constructor.New({Napi::External<llvm::ConstantTokenNone>::New(env, tokenNone)});
+}
+
+bool ConstantTokenNone::IsClassOf(const Napi::Value &value) {
+    return value.IsNull() || value.As<Napi::Object>().InstanceOf(constructor.Value());
+}
+
+llvm::ConstantTokenNone *ConstantTokenNone::Extract(const Napi::Value &value) {
+    if (value.IsNull()) {
+        return nullptr;
+    }
+    return Unwrap(value.As<Napi::Object>())->getLLVMPrimitive();
+}
+
+ConstantTokenNone::ConstantTokenNone(const Napi::CallbackInfo &info) : ObjectWrap(info) {
+    Napi::Env env = info.Env();
+    if (!info.IsConstructCall() || info.Length() == 0 || !info[0].IsExternal()) {
+        throw Napi::TypeError::New(env, ErrMsg::Class::ConstantTokenNone::constructor);
+    }
+    auto external = info[0].As<Napi::External<llvm::ConstantTokenNone>>();
+    tokenNone = external.Data();
+}
+
+llvm::ConstantTokenNone *ConstantTokenNone::getLLVMPrimitive() {
+    return tokenNone;
+}
+
+Napi::Value ConstantTokenNone::get(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 1 && LLVMContext::IsClassOf(info[0]) && !info[0].IsNull()) {
+        llvm::LLVMContext &context = LLVMContext::Extract(info[0]);
+        return ConstantTokenNone::New(env, llvm::ConstantTokenNone::get(context));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::ConstantTokenNone::get);
+}
+
+Napi::Value ConstantTokenNone::getType(const Napi::CallbackInfo &info) {
+    return Type::New(info.Env(), tokenNone->getType());
 }
 
 //===----------------------------------------------------------------------===//

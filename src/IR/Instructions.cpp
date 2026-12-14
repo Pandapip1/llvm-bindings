@@ -1773,6 +1773,7 @@ void ResumeInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void CatchSwitchInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "CatchSwitchInst", {
+            InstanceMethod("addHandler", &CatchSwitchInst::addHandler),
             InstanceMethod("getType", &CatchSwitchInst::getType),
             InstanceMethod("setDebugLoc", &CatchSwitchInst::setDebugLoc)
     });
@@ -1808,6 +1809,14 @@ CatchSwitchInst::CatchSwitchInst(const Napi::CallbackInfo &info) : ObjectWrap(in
 
 llvm::CatchSwitchInst *CatchSwitchInst::getLLVMPrimitive() {
     return catchSwitchInst;
+}
+
+void CatchSwitchInst::addHandler(const Napi::CallbackInfo &info) {
+    if (info.Length() == 1 && BasicBlock::IsClassOf(info[0]) && !info[0].IsNull()) {
+        catchSwitchInst->addHandler(BasicBlock::Extract(info[0]));
+        return;
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::CatchSwitchInst::addHandler);
 }
 
 Napi::Value CatchSwitchInst::getType(const Napi::CallbackInfo &info) {

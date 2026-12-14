@@ -175,6 +175,30 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 };
 
+class ConstantTokenNone : public Napi::ObjectWrap<ConstantTokenNone> {
+public:
+    static inline Napi::FunctionReference constructor; // NOLINT
+
+    static void Init(Napi::Env env, Napi::Object &exports);
+
+    static Napi::Object New(Napi::Env env, llvm::ConstantTokenNone *tokenNone);
+
+    static bool IsClassOf(const Napi::Value &value);
+
+    static llvm::ConstantTokenNone *Extract(const Napi::Value &value);
+
+    explicit ConstantTokenNone(const Napi::CallbackInfo &info);
+
+    llvm::ConstantTokenNone *getLLVMPrimitive();
+
+private:
+    llvm::ConstantTokenNone *tokenNone = nullptr;
+
+    static Napi::Value get(const Napi::CallbackInfo &info);
+
+    Napi::Value getType(const Napi::CallbackInfo &info);
+};
+
 class UndefValue : public Napi::ObjectWrap<UndefValue> {
 public:
     static inline Napi::FunctionReference constructor; // NOLINT
