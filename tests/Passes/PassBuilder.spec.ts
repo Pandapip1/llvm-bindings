@@ -37,6 +37,14 @@ describe('Test llvm.runPasses', () => {
         expect(module.print()).toContain('ret i32 42');
     });
 
+    test('throws for a module that is not valid IR', () => {
+        const context = new llvm.LLVMContext();
+        const module = new llvm.Module('broken', context);
+        const fn = llvm.Function.Create(llvm.FunctionType.get(llvm.Type.getVoidTy(context), false), llvm.Function.LinkageTypes.ExternalLinkage, 'noTerminator', module);
+        llvm.BasicBlock.Create(context, 'entry', fn);
+        expect(() => llvm.runPasses(module, 'default<O2>')).toThrow('runPasses: the module is not valid IR');
+    });
+
     test('throws for a pipeline that does not parse', () => {
         expect(() => llvm.runPasses(buildModule(), 'no-such-pass')).toThrow('runPasses: unknown pass name');
         expect(() => (llvm as any).runPasses(buildModule())).toThrow('runPasses needs to be called with');

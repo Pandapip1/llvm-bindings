@@ -1,4 +1,5 @@
 #include <llvm/IR/PassManager.h>
+#include <llvm/IR/Verifier.h>
 #include <llvm/Support/Error.h>
 
 #include "Passes/index.h"
@@ -32,6 +33,11 @@ static void runPasses(const Napi::CallbackInfo &info) {
     llvm::ModulePassManager MPM;
     if (llvm::Error error = PB.parsePassPipeline(MPM, passes)) {
         throw Napi::Error::New(env, "runPasses: " + llvm::toString(std::move(error)));
+    }
+    std::string problems;
+    llvm::raw_string_ostream stream(problems);
+    if (llvm::verifyModule(*module, &stream)) {
+        throw Napi::Error::New(env, "runPasses: the module is not valid IR:\n" + problems);
     }
     MPM.run(*module, MAM);
 }
