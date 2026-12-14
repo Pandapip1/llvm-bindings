@@ -39,4 +39,10 @@ include_directories(${LLVM_INCLUDE_DIRS})
 
 add_definitions(${LLVM_DEFINITIONS})
 
-llvm_map_components_to_libnames(LLVM_LIBS core codegen irreader linker passes support target ${LLVM_TARGETS_TO_BUILD})
+# Link the shared libLLVM when LLVM was built to link its own tools against it, so the addon shares
+# one copy of LLVM instead of embedding the static libraries.
+if (LLVM_LINK_LLVM_DYLIB)
+    set(LLVM_LIBS LLVM)
+else ()
+    llvm_map_components_to_libnames(LLVM_LIBS core codegen irreader linker passes support target ${LLVM_TARGETS_TO_BUILD})
+endif ()
