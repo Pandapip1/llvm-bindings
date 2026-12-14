@@ -2412,6 +2412,12 @@ declare namespace llvm {
         public run(module: Module): void;
     }
 
+    /**
+     * Runs a textual pass pipeline on the module with the new pass manager, like `opt -passes=<passes>`,
+     * for example "default<O2>" or "function(sroa,instcombine)". Throws if the pipeline does not parse.
+     */
+    function runPasses(module: Module, passes: string, targetMachine?: TargetMachine | null): void;
+
     function InitializeAllTargetInfos(): void;
 
     function InitializeAllTargets(): void;

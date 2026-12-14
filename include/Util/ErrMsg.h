@@ -587,6 +587,7 @@ namespace ErrMsg {
         constexpr const char *WriteBitcodeToFile = "WriteBitcodeToFile needs to be called with: (module: Module, filename: string)";
         constexpr const char *verifyFunction = "verifyFunction needs to be called with (func: Function)";
         constexpr const char *verifyModule = "verifyModule needs to be called with (module: Module)";
+        constexpr const char *runPasses = "runPasses needs to be called with (module: Module, passes: string, targetMachine?: TargetMachine | null)";
         constexpr const char *parseIRFile = "parseIRFile needs to be called with (filename: string, err: SMDiagnostic, context: LLVMContext)";
     }
 }
