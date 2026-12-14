@@ -82,6 +82,11 @@ declare namespace llvm {
 
     function WriteBitcodeToFile(module: Module, filename: string): void;
 
+    function WriteBitcodeToBuffer(module: Module): Buffer;
+
+    /** Throws an Error with LLVM's message if the buffer is not valid bitcode. */
+    function parseBitcodeFile(buffer: Buffer, context: LLVMContext): Module;
+
     namespace config {
         const LLVM_DEFAULT_TARGET_TRIPLE: string;
         const LLVM_HOST_TRIPLE: string;

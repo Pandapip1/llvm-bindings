@@ -22,6 +22,19 @@ static void WriteBitcodeToFile(const Napi::CallbackInfo &info) {
     byteCodeFile.close();
 }
 
+static Napi::Value WriteBitcodeToBuffer(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() != 1 || !Module::IsClassOf(info[0]) || info[0].IsNull()) {
+        throw Napi::TypeError::New(env, ErrMsg::Function::WriteBitcodeToBuffer);
+    }
+    llvm::Module *module = Module::Extract(info[0]);
+    llvm::SmallVector<char, 0> buffer;
+    llvm::raw_svector_ostream stream(buffer);
+    llvm::WriteBitcodeToFile(*module, stream);
+    return Napi::Buffer<char>::Copy(env, buffer.data(), buffer.size());
+}
+
 void InitBitcodeWriter(Napi::Env env, Napi::Object &exports) {
     exports.Set("WriteBitcodeToFile", Napi::Function::New(env, WriteBitcodeToFile));
+    exports.Set("WriteBitcodeToBuffer", Napi::Function::New(env, WriteBitcodeToBuffer));
 }
