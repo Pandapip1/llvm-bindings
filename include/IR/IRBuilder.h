@@ -317,4 +317,14 @@ private:
     Napi::Value CreatePtrDiff(const Napi::CallbackInfo &info);
 
     Napi::Value CreateAtomicRMW(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateAtomicCmpXchg(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateFence(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateMemCpy(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateMemMove(const Napi::CallbackInfo &info);
+
+    Napi::Value CreateMemSet(const Napi::CallbackInfo &info);
 };

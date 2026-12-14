@@ -987,6 +987,23 @@ declare namespace llvm {
     }
 
     class CallInst extends Instruction {
+        public static readonly TailCallKind: {
+            TCK_None: number;
+            TCK_Tail: number;
+            TCK_MustTail: number;
+            TCK_NoTail: number;
+        };
+
+        public isTailCall(): boolean;
+
+        public isMustTailCall(): boolean;
+
+        public getTailCallKind(): number;
+
+        public setTailCall(isTailCall?: boolean): void;
+
+        public setTailCallKind(kind: number): void;
+
         // duplicated
         public getType(): Type;
 
@@ -1734,6 +1751,23 @@ declare namespace llvm {
             align: number,
             ordering: number
         ): AtomicRMWInst;
+
+        public CreateAtomicCmpXchg(
+            ptr: Value,
+            cmp: Value,
+            newVal: Value,
+            align: number,
+            successOrdering: number,
+            failureOrdering: number
+        ): AtomicCmpXchgInst;
+
+        public CreateFence(ordering: number, name?: string): FenceInst;
+
+        public CreateMemCpy(dst: Value, dstAlign: number, src: Value, srcAlign: number, size: Value, isVolatile?: boolean): CallInst;
+
+        public CreateMemMove(dst: Value, dstAlign: number, src: Value, srcAlign: number, size: Value, isVolatile?: boolean): CallInst;
+
+        public CreateMemSet(ptr: Value, val: Value, size: Value, align: number, isVolatile?: boolean): CallInst;
     }
 
     namespace IRBuilder {

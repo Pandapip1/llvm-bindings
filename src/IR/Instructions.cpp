@@ -601,9 +601,20 @@ void FCmpInst::setDebugLoc(const Napi::CallbackInfo &info) {
 
 void CallInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
+    Napi::Object tailCallKindNS = Napi::Object::New(env);
+    tailCallKindNS.Set("TCK_None", Napi::Number::New(env, llvm::CallInst::TCK_None));
+    tailCallKindNS.Set("TCK_Tail", Napi::Number::New(env, llvm::CallInst::TCK_Tail));
+    tailCallKindNS.Set("TCK_MustTail", Napi::Number::New(env, llvm::CallInst::TCK_MustTail));
+    tailCallKindNS.Set("TCK_NoTail", Napi::Number::New(env, llvm::CallInst::TCK_NoTail));
     Napi::Function func = DefineClass(env, "CallInst", {
+            StaticValue("TailCallKind", tailCallKindNS),
             InstanceMethod("getType", &CallInst::getType),
-            InstanceMethod("setDebugLoc", &CallInst::setDebugLoc)
+            InstanceMethod("setDebugLoc", &CallInst::setDebugLoc),
+            InstanceMethod("isTailCall", &CallInst::isTailCall),
+            InstanceMethod("isMustTailCall", &CallInst::isMustTailCall),
+            InstanceMethod("getTailCallKind", &CallInst::getTailCallKind),
+            InstanceMethod("setTailCall", &CallInst::setTailCall),
+            InstanceMethod("setTailCallKind", &CallInst::setTailCallKind)
     });
     constructor = Napi::Persistent(func);
     constructor.SuppressDestruct();
@@ -652,6 +663,38 @@ void CallInst::setDebugLoc(const Napi::CallbackInfo &info) {
         return;
     }
     throw Napi::TypeError::New(info.Env(), ErrMsg::Class::CallInst::setDebugLoc);
+}
+
+Napi::Value CallInst::isTailCall(const Napi::CallbackInfo &info) {
+    return Napi::Boolean::New(info.Env(), callInst->isTailCall());
+}
+
+Napi::Value CallInst::isMustTailCall(const Napi::CallbackInfo &info) {
+    return Napi::Boolean::New(info.Env(), callInst->isMustTailCall());
+}
+
+Napi::Value CallInst::getTailCallKind(const Napi::CallbackInfo &info) {
+    return Napi::Number::New(info.Env(), callInst->getTailCallKind());
+}
+
+void CallInst::setTailCall(const Napi::CallbackInfo &info) {
+    unsigned argsLen = info.Length();
+    if (argsLen == 0 || argsLen == 1 && info[0].IsBoolean()) {
+        callInst->setTailCall(argsLen == 0 || info[0].As<Napi::Boolean>());
+        return;
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::CallInst::setTailCall);
+}
+
+void CallInst::setTailCallKind(const Napi::CallbackInfo &info) {
+    if (info.Length() == 1 && info[0].IsNumber()) {
+        unsigned kind = info[0].As<Napi::Number>().Uint32Value();
+        if (kind <= llvm::CallInst::TCK_LAST) {
+            callInst->setTailCallKind(static_cast<llvm::CallInst::TailCallKind>(kind));
+            return;
+        }
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::CallInst::setTailCallKind);
 }
 
 //===----------------------------------------------------------------------===//

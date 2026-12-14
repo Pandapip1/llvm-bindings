@@ -257,6 +257,16 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    Napi::Value isTailCall(const Napi::CallbackInfo &info);
+
+    Napi::Value isMustTailCall(const Napi::CallbackInfo &info);
+
+    Napi::Value getTailCallKind(const Napi::CallbackInfo &info);
+
+    void setTailCall(const Napi::CallbackInfo &info);
+
+    void setTailCallKind(const Napi::CallbackInfo &info);
 };
 
 class SelectInst : public Napi::ObjectWrap<SelectInst> {
