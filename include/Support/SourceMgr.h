@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/Support/SourceMgr.h>
 
@@ -18,5 +19,5 @@ public:
     llvm::SMDiagnostic &getLLVMPrimitive();
 
 private:
-    llvm::SMDiagnostic *diagnostic = nullptr;
+    std::unique_ptr<llvm::SMDiagnostic> diagnostic;
 };

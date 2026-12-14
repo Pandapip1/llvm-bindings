@@ -47,17 +47,17 @@ DIBuilder::DIBuilder(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     if (info.Length() == 1) {
         if (info[0].IsExternal()) {
             auto external = info[0].As<Napi::External<llvm::DIBuilder>>();
-            builder = external.Data();
+            builder.reset(external.Data());
             return;
         } else if (Module::IsClassOf(info[0])) {
-            llvm::Module *module = Module::Extract(info[0]);
+            module = Module::ExtractOwner(info[0]);
             // LLVM 19-20: force the classic intrinsic-based debug info format so
             // that insertDeclare/insertDbgValueIntrinsic return Instruction*.
             // LLVM 21 removed setIsNewDbgInfoFormat entirely (old format gone).
 #if LLVM_VERSION_MAJOR < 21
-            module->setIsNewDbgInfoFormat(false);
+            module->get()->setIsNewDbgInfoFormat(false);
 #endif
-            builder = new llvm::DIBuilder(*module);
+            builder = std::make_unique<llvm::DIBuilder>(*module->get());
             return;
         }
     }
@@ -65,7 +65,7 @@ DIBuilder::DIBuilder(const Napi::CallbackInfo &info) : ObjectWrap(info) {
 }
 
 llvm::DIBuilder *DIBuilder::getLLVMPrimitive() {
-    return builder;
+    return builder.get();
 }
 
 Napi::Value DIBuilder::createFile(const Napi::CallbackInfo &info) {

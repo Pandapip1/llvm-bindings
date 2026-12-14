@@ -40,7 +40,7 @@ APInt::APInt(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     if (argsLen >= 3) {
         isSigned = info[2].As<Napi::Boolean>();
     }
-    apInt = new llvm::APInt(numBits, val, isSigned);
+    apInt = std::make_unique<llvm::APInt>(numBits, val, isSigned);
 }
 
 llvm::APInt &APInt::getLLVMPrimitive() {

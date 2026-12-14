@@ -1,7 +1,9 @@
 #pragma once
 
 #include <napi.h>
+#include <memory>
 #include <llvm/Linker/Linker.h>
+#include "Util/Ownership.h"
 
 class Linker : public Napi::ObjectWrap<Linker> {
 public:
@@ -16,5 +18,7 @@ private:
 
     static Napi::Value linkModules(const Napi::CallbackInfo &info);
 
-    llvm::Linker *linker = nullptr;
+    std::shared_ptr<ModuleOwner> destination;
+
+    std::unique_ptr<llvm::Linker> linker;
 };

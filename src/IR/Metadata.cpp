@@ -18,7 +18,7 @@ Napi::Value Metadata::New(Napi::Env env, llvm::Metadata *metadata) {
     if (llvm::isa<llvm::MDNode>(metadata)) {
         return MDNode::New(env, llvm::cast<llvm::MDNode>(metadata));
     }
-    return constructor.New({Napi::External<llvm::Metadata>::New(env, metadata)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Metadata>::New(env, metadata)}), metadata);
 }
 
 bool Metadata::IsClassOf(const Napi::Value &value) {
@@ -69,7 +69,7 @@ Napi::Value MDNode::New(Napi::Env env, llvm::MDNode *node) {
     } else if (llvm::isa<llvm::DINode>(node)) {
         return DINode::New(env, llvm::cast<llvm::DINode>(node));
     }
-    return constructor.New({Napi::External<llvm::MDNode>::New(env, node)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::MDNode>::New(env, node)}), node);
 }
 
 bool MDNode::IsClassOf(const Napi::Value &value) {

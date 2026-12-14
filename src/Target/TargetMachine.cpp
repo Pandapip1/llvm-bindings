@@ -12,8 +12,10 @@ void TargetMachine::Init(Napi::Env env, Napi::Object &exports) {
     Napi::Function func = DefineClass(env, "TargetMachine", {
             InstanceMethod("createDataLayout", &TargetMachine::createDataLayout),
             InstanceMethod("emitToFile",       &TargetMachine::emitToFile),
-            InstanceMethod("emitToBuffer",     &TargetMachine::emitToBuffer)
+            InstanceMethod("emitToBuffer",     &TargetMachine::emitToBuffer),
+            InstanceMethod("dispose",          &TargetMachine::dispose)
     });
+    DefineSymbolDispose(env, func);
     constructor = Napi::Persistent(func);
     constructor.SuppressDestruct();
     exports.Set("TargetMachine", func);
@@ -31,7 +33,7 @@ TargetMachine::TargetMachine(const Napi::CallbackInfo &info) : ObjectWrap(info) 
     Napi::Env env = info.Env();
     if (info.IsConstructCall() && info.Length() == 1 && info[0].IsExternal()) {
         auto external = info[0].As<Napi::External<llvm::TargetMachine>>();
-        targetMachine = external.Data();
+        targetMachine.reset(external.Data());
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::TargetMachine::constructor);
@@ -39,7 +41,7 @@ TargetMachine::TargetMachine(const Napi::CallbackInfo &info) : ObjectWrap(info) 
 
 Napi::Value TargetMachine::createDataLayout(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    auto *dataLayout = new llvm::DataLayout(targetMachine->createDataLayout());
+    auto *dataLayout = new llvm::DataLayout(getLLVMPrimitive().createDataLayout());
     return DataLayout::New(env, dataLayout);
 }
 
@@ -59,7 +61,7 @@ void TargetMachine::emitToFile(const Napi::CallbackInfo &info) {
     }
 
     llvm::legacy::PassManager pass;
-    if (targetMachine->addPassesToEmitFile(pass, dest, nullptr, fileType)) {
+    if (getLLVMPrimitive().addPassesToEmitFile(pass, dest, nullptr, fileType)) {
         throw Napi::Error::New(env, "Target machine can't emit a file of this type");
     }
     pass.run(*module);
@@ -78,10 +80,22 @@ Napi::Value TargetMachine::emitToBuffer(const Napi::CallbackInfo &info) {
     llvm::raw_svector_ostream dest(buffer);
 
     llvm::legacy::PassManager pass;
-    if (targetMachine->addPassesToEmitFile(pass, dest, nullptr, fileType)) {
+    if (getLLVMPrimitive().addPassesToEmitFile(pass, dest, nullptr, fileType)) {
         throw Napi::Error::New(env, "Target machine can't emit a file of this type");
     }
     pass.run(*module);
 
     return Napi::Buffer<char>::Copy(env, buffer.data(), buffer.size());
+}
+
+llvm::TargetMachine &TargetMachine::getLLVMPrimitive() {
+    if (!targetMachine) {
+        throw Napi::Error::New(Env(), ErrMsg::Class::TargetMachine::disposed);
+    }
+    return *targetMachine;
+}
+
+void TargetMachine::dispose(const Napi::CallbackInfo &info) {
+    getLLVMPrimitive();
+    targetMachine.reset();
 }

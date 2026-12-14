@@ -18,7 +18,7 @@ void GlobalVariable::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object GlobalVariable::New(Napi::Env env, llvm::GlobalVariable *variable) {
-    return constructor.New({Napi::External<llvm::GlobalVariable>::New(env, variable)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::GlobalVariable>::New(env, variable)}), variable);
 }
 
 bool GlobalVariable::IsClassOf(const Napi::Value &value) {
@@ -55,6 +55,7 @@ GlobalVariable::GlobalVariable(const Napi::CallbackInfo &info) : ObjectWrap(info
             llvm::Constant *initializer = argsLen >= 4 ? Constant::Extract(info[3]) : nullptr;
             std::string name = argsLen >= 5 ? std::string(info[4].As<Napi::String>()) : "";
             globalVariable = new llvm::GlobalVariable(type, isConstant, linkage, initializer, name);
+            KeepOwnerAlive(info.This().As<Napi::Object>(), globalVariable);
             return;
         }
     } else if (argsLen >= 5 &&
@@ -71,6 +72,7 @@ GlobalVariable::GlobalVariable(const Napi::CallbackInfo &info) : ObjectWrap(info
             llvm::Constant *initializer = Constant::Extract(info[4]);
             std::string name = argsLen >= 6 ? std::string(info[5].As<Napi::String>()) : "";
             globalVariable = new llvm::GlobalVariable(*module, type, isConstant, linkage, initializer, name);
+            KeepOwnerAlive(info.This().As<Napi::Object>(), globalVariable);
             return;
         }
     }

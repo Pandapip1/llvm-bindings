@@ -113,7 +113,7 @@ Napi::Value Instruction::New(Napi::Env env, llvm::Instruction *inst) {
     } else if (llvm::isa<llvm::FreezeInst>(inst)) {
         return FreezeInst::New(env, llvm::cast<llvm::FreezeInst>(inst));
     }
-    return constructor.New({Napi::External<llvm::Instruction>::New(env, inst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Instruction>::New(env, inst)}), inst);
 }
 
 bool Instruction::IsClassOf(const Napi::Value &value) {

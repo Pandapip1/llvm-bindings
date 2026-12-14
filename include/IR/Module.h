@@ -2,6 +2,7 @@
 
 #include <napi.h>
 #include <llvm/IR/Module.h>
+#include "Util/Ownership.h"
 
 class Module : public Napi::ObjectWrap<Module> {
 public:
@@ -11,16 +12,24 @@ public:
 
     static Napi::Object New(Napi::Env env, llvm::Module *module);
 
+    static Napi::Object New(Napi::Env env, std::shared_ptr<ModuleOwner> owner);
+
     static bool IsClassOf(const Napi::Value &value);
 
     static llvm::Module *Extract(const Napi::Value &value);
+
+    static std::shared_ptr<ModuleOwner> ExtractOwner(const Napi::Value &value);
+
+    static std::unique_ptr<llvm::Module> Consume(const Napi::Value &value);
 
     explicit Module(const Napi::CallbackInfo &info);
 
     llvm::Module *getLLVMPrimitive();
 
 private:
-    llvm::Module *module = nullptr;
+    std::shared_ptr<ModuleOwner> owner;
+
+    void dispose(const Napi::CallbackInfo &info);
 
     Napi::Value getModuleIdentifier(const Napi::CallbackInfo &info);
 

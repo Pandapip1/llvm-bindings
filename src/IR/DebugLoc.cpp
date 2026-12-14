@@ -29,16 +29,16 @@ DebugLoc::DebugLoc(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     Napi::Env env = info.Env();
     unsigned argsLen = info.Length();
     if (argsLen == 0 && info.IsConstructCall()) {
-        location = new llvm::DebugLoc();
+        location = std::make_unique<llvm::DebugLoc>();
         return;
     } else if (argsLen == 1 && info[0].IsExternal()) {
         auto external = info[0].As<Napi::External<llvm::DebugLoc>>();
-        location = external.Data();
+        location.reset(external.Data());
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::DebugLoc::constructor);
 }
 
 llvm::DebugLoc *DebugLoc::getLLVMPrimitive() {
-    return location;
+    return location.get();
 }

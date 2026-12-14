@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/IR/DebugInfoMetadata.h>
 
@@ -20,7 +21,7 @@ public:
     llvm::DITypeArray *getLLVMPrimitive();
 
 private:
-    llvm::DITypeArray *array = nullptr;
+    std::unique_ptr<llvm::DITypeArray> array;
 };
 
 class DINode : public Napi::ObjectWrap<DINode> {

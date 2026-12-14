@@ -23,7 +23,7 @@ void BasicBlock::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object BasicBlock::New(Napi::Env env, llvm::BasicBlock *basicBlock) {
-    return constructor.New({Napi::External<llvm::BasicBlock>::New(env, basicBlock)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::BasicBlock>::New(env, basicBlock)}), basicBlock);
 }
 
 bool BasicBlock::IsClassOf(const Napi::Value &value) {

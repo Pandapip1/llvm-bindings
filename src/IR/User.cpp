@@ -21,7 +21,7 @@ Napi::Value User::New(Napi::Env env, llvm::User *user) {
     } else if (llvm::isa<llvm::Instruction>(user)) {
         return Instruction::New(env, llvm::cast<llvm::Instruction>(user));
     }
-    return constructor.New({Napi::External<llvm::User>::New(env, user)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::User>::New(env, user)}), user);
 }
 
 bool User::IsClassOf(const Napi::Value &value) {

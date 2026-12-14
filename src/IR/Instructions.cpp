@@ -20,7 +20,7 @@ void AllocaInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object AllocaInst::New(Napi::Env env, llvm::AllocaInst *allocaInst) {
-    return constructor.New({Napi::External<llvm::AllocaInst>::New(env, allocaInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::AllocaInst>::New(env, allocaInst)}), allocaInst);
 }
 
 bool AllocaInst::IsClassOf(const Napi::Value &value) {
@@ -87,7 +87,7 @@ void LoadInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object LoadInst::New(Napi::Env env, llvm::LoadInst *loadInst) {
-    return constructor.New({Napi::External<llvm::LoadInst>::New(env, loadInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::LoadInst>::New(env, loadInst)}), loadInst);
 }
 
 bool LoadInst::IsClassOf(const Napi::Value &value) {
@@ -149,7 +149,7 @@ void StoreInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object StoreInst::New(Napi::Env env, llvm::StoreInst *branchInst) {
-    return constructor.New({Napi::External<llvm::StoreInst>::New(env, branchInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::StoreInst>::New(env, branchInst)}), branchInst);
 }
 
 bool StoreInst::IsClassOf(const Napi::Value &value) {
@@ -220,7 +220,7 @@ void FenceInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FenceInst::New(Napi::Env env, llvm::FenceInst *fenceInst) {
-    return constructor.New({Napi::External<llvm::FenceInst>::New(env, fenceInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FenceInst>::New(env, fenceInst)}), fenceInst);
 }
 
 bool FenceInst::IsClassOf(const Napi::Value &value) {
@@ -279,7 +279,7 @@ void AtomicCmpXchgInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object AtomicCmpXchgInst::New(Napi::Env env, llvm::AtomicCmpXchgInst *atomicCmpXchgInst) {
-    return constructor.New({Napi::External<llvm::AtomicCmpXchgInst>::New(env, atomicCmpXchgInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::AtomicCmpXchgInst>::New(env, atomicCmpXchgInst)}), atomicCmpXchgInst);
 }
 
 bool AtomicCmpXchgInst::IsClassOf(const Napi::Value &value) {
@@ -358,7 +358,7 @@ void AtomicRMWInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object AtomicRMWInst::New(Napi::Env env, llvm::AtomicRMWInst *atomicRMWInst) {
-    return constructor.New({Napi::External<llvm::AtomicRMWInst>::New(env, atomicRMWInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::AtomicRMWInst>::New(env, atomicRMWInst)}), atomicRMWInst);
 }
 
 bool AtomicRMWInst::IsClassOf(const Napi::Value &value) {
@@ -421,7 +421,7 @@ void GetElementPtrInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object GetElementPtrInst::New(Napi::Env env, llvm::GetElementPtrInst *gepInst) {
-    return constructor.New({Napi::External<llvm::GetElementPtrInst>::New(env, gepInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::GetElementPtrInst>::New(env, gepInst)}), gepInst);
 }
 
 bool GetElementPtrInst::IsClassOf(const Napi::Value &value) {
@@ -482,7 +482,7 @@ void ICmpInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ICmpInst::New(Napi::Env env, llvm::ICmpInst *icmpInst) {
-    return constructor.New({Napi::External<llvm::ICmpInst>::New(env, icmpInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ICmpInst>::New(env, icmpInst)}), icmpInst);
 }
 
 bool ICmpInst::IsClassOf(const Napi::Value &value) {
@@ -553,7 +553,7 @@ void FCmpInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FCmpInst::New(Napi::Env env, llvm::FCmpInst *fcmpInst) {
-    return constructor.New({Napi::External<llvm::FCmpInst>::New(env, fcmpInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FCmpInst>::New(env, fcmpInst)}), fcmpInst);
 }
 
 bool FCmpInst::IsClassOf(const Napi::Value &value) {
@@ -612,7 +612,7 @@ void CallInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CallInst::New(Napi::Env env, llvm::CallInst *callInst) {
-    return constructor.New({Napi::External<llvm::CallInst>::New(env, callInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CallInst>::New(env, callInst)}), callInst);
 }
 
 bool CallInst::IsClassOf(const Napi::Value &value) {
@@ -677,7 +677,7 @@ void SelectInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object SelectInst::New(Napi::Env env, llvm::SelectInst *selectInst) {
-    return constructor.New({Napi::External<llvm::SelectInst>::New(env, selectInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::SelectInst>::New(env, selectInst)}), selectInst);
 }
 
 bool SelectInst::IsClassOf(const Napi::Value &value) {
@@ -775,7 +775,7 @@ void VAArgInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object VAArgInst::New(Napi::Env env, llvm::VAArgInst *vaArgInst) {
-    return constructor.New({Napi::External<llvm::VAArgInst>::New(env, vaArgInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::VAArgInst>::New(env, vaArgInst)}), vaArgInst);
 }
 
 bool VAArgInst::IsClassOf(const Napi::Value &value) {
@@ -834,7 +834,7 @@ void ExtractElementInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ExtractElementInst::New(Napi::Env env, llvm::ExtractElementInst *extractElementInst) {
-    return constructor.New({Napi::External<llvm::ExtractElementInst>::New(env, extractElementInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ExtractElementInst>::New(env, extractElementInst)}), extractElementInst);
 }
 
 bool ExtractElementInst::IsClassOf(const Napi::Value &value) {
@@ -893,7 +893,7 @@ void InsertElementInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object InsertElementInst::New(Napi::Env env, llvm::InsertElementInst *insertElementInst) {
-    return constructor.New({Napi::External<llvm::InsertElementInst>::New(env, insertElementInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::InsertElementInst>::New(env, insertElementInst)}), insertElementInst);
 }
 
 bool InsertElementInst::IsClassOf(const Napi::Value &value) {
@@ -952,7 +952,7 @@ void ShuffleVectorInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ShuffleVectorInst::New(Napi::Env env, llvm::ShuffleVectorInst *shuffleVectorInst) {
-    return constructor.New({Napi::External<llvm::ShuffleVectorInst>::New(env, shuffleVectorInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ShuffleVectorInst>::New(env, shuffleVectorInst)}), shuffleVectorInst);
 }
 
 bool ShuffleVectorInst::IsClassOf(const Napi::Value &value) {
@@ -1011,7 +1011,7 @@ void ExtractValueInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ExtractValueInst::New(Napi::Env env, llvm::ExtractValueInst *extractValueInst) {
-    return constructor.New({Napi::External<llvm::ExtractValueInst>::New(env, extractValueInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ExtractValueInst>::New(env, extractValueInst)}), extractValueInst);
 }
 
 bool ExtractValueInst::IsClassOf(const Napi::Value &value) {
@@ -1070,7 +1070,7 @@ void InsertValueInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object InsertValueInst::New(Napi::Env env, llvm::InsertValueInst *insertValueInst) {
-    return constructor.New({Napi::External<llvm::InsertValueInst>::New(env, insertValueInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::InsertValueInst>::New(env, insertValueInst)}), insertValueInst);
 }
 
 bool InsertValueInst::IsClassOf(const Napi::Value &value) {
@@ -1130,7 +1130,7 @@ void PHINode::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object PHINode::New(Napi::Env env, llvm::PHINode *phiNode) {
-    return constructor.New({Napi::External<llvm::PHINode>::New(env, phiNode)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::PHINode>::New(env, phiNode)}), phiNode);
 }
 
 bool PHINode::IsClassOf(const Napi::Value &value) {
@@ -1201,7 +1201,7 @@ void LandingPadInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object LandingPadInst::New(Napi::Env env, llvm::LandingPadInst *lpInst) {
-    return constructor.New({Napi::External<llvm::LandingPadInst>::New(env, lpInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::LandingPadInst>::New(env, lpInst)}), lpInst);
 }
 
 bool LandingPadInst::IsClassOf(const Napi::Value &value) {
@@ -1279,7 +1279,7 @@ void ReturnInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ReturnInst::New(Napi::Env env, llvm::ReturnInst *returnInst) {
-    return constructor.New({Napi::External<llvm::ReturnInst>::New(env, returnInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ReturnInst>::New(env, returnInst)}), returnInst);
 }
 
 bool ReturnInst::IsClassOf(const Napi::Value &value) {
@@ -1347,7 +1347,7 @@ void BranchInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object BranchInst::New(Napi::Env env, llvm::BranchInst *branchInst) {
-    return constructor.New({Napi::External<llvm::BranchInst>::New(env, branchInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::BranchInst>::New(env, branchInst)}), branchInst);
 }
 
 bool BranchInst::IsClassOf(const Napi::Value &value) {
@@ -1433,7 +1433,7 @@ void SwitchInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object SwitchInst::New(Napi::Env env, llvm::SwitchInst *switchInst) {
-    return constructor.New({Napi::External<llvm::SwitchInst>::New(env, switchInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::SwitchInst>::New(env, switchInst)}), switchInst);
 }
 
 bool SwitchInst::IsClassOf(const Napi::Value &value) {
@@ -1504,7 +1504,7 @@ void IndirectBrInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object IndirectBrInst::New(Napi::Env env, llvm::IndirectBrInst *indirectBrInst) {
-    return constructor.New({Napi::External<llvm::IndirectBrInst>::New(env, indirectBrInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::IndirectBrInst>::New(env, indirectBrInst)}), indirectBrInst);
 }
 
 bool IndirectBrInst::IsClassOf(const Napi::Value &value) {
@@ -1563,7 +1563,7 @@ void InvokeInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object InvokeInst::New(Napi::Env env, llvm::InvokeInst *invokeInst) {
-    return constructor.New({Napi::External<llvm::InvokeInst>::New(env, invokeInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::InvokeInst>::New(env, invokeInst)}), invokeInst);
 }
 
 bool InvokeInst::IsClassOf(const Napi::Value &value) {
@@ -1622,7 +1622,7 @@ void CallBrInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CallBrInst::New(Napi::Env env, llvm::CallBrInst *callBrInst) {
-    return constructor.New({Napi::External<llvm::CallBrInst>::New(env, callBrInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CallBrInst>::New(env, callBrInst)}), callBrInst);
 }
 
 bool CallBrInst::IsClassOf(const Napi::Value &value) {
@@ -1681,7 +1681,7 @@ void ResumeInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ResumeInst::New(Napi::Env env, llvm::ResumeInst *resumeInst) {
-    return constructor.New({Napi::External<llvm::ResumeInst>::New(env, resumeInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ResumeInst>::New(env, resumeInst)}), resumeInst);
 }
 
 bool ResumeInst::IsClassOf(const Napi::Value &value) {
@@ -1740,7 +1740,7 @@ void CatchSwitchInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CatchSwitchInst::New(Napi::Env env, llvm::CatchSwitchInst *catchSwitchInst) {
-    return constructor.New({Napi::External<llvm::CatchSwitchInst>::New(env, catchSwitchInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CatchSwitchInst>::New(env, catchSwitchInst)}), catchSwitchInst);
 }
 
 bool CatchSwitchInst::IsClassOf(const Napi::Value &value) {
@@ -1799,7 +1799,7 @@ void CleanupPadInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CleanupPadInst::New(Napi::Env env, llvm::CleanupPadInst *cleanupPadInst) {
-    return constructor.New({Napi::External<llvm::CleanupPadInst>::New(env, cleanupPadInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CleanupPadInst>::New(env, cleanupPadInst)}), cleanupPadInst);
 }
 
 bool CleanupPadInst::IsClassOf(const Napi::Value &value) {
@@ -1858,7 +1858,7 @@ void CatchPadInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CatchPadInst::New(Napi::Env env, llvm::CatchPadInst *catchPadInst) {
-    return constructor.New({Napi::External<llvm::CatchPadInst>::New(env, catchPadInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CatchPadInst>::New(env, catchPadInst)}), catchPadInst);
 }
 
 bool CatchPadInst::IsClassOf(const Napi::Value &value) {
@@ -1917,7 +1917,7 @@ void CatchReturnInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CatchReturnInst::New(Napi::Env env, llvm::CatchReturnInst *catchReturnInst) {
-    return constructor.New({Napi::External<llvm::CatchReturnInst>::New(env, catchReturnInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CatchReturnInst>::New(env, catchReturnInst)}), catchReturnInst);
 }
 
 bool CatchReturnInst::IsClassOf(const Napi::Value &value) {
@@ -1976,7 +1976,7 @@ void CleanupReturnInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object CleanupReturnInst::New(Napi::Env env, llvm::CleanupReturnInst *cleanupReturnInst) {
-    return constructor.New({Napi::External<llvm::CleanupReturnInst>::New(env, cleanupReturnInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::CleanupReturnInst>::New(env, cleanupReturnInst)}), cleanupReturnInst);
 }
 
 bool CleanupReturnInst::IsClassOf(const Napi::Value &value) {
@@ -2035,7 +2035,7 @@ void UnreachableInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object UnreachableInst::New(Napi::Env env, llvm::UnreachableInst *unreachableInst) {
-    return constructor.New({Napi::External<llvm::UnreachableInst>::New(env, unreachableInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::UnreachableInst>::New(env, unreachableInst)}), unreachableInst);
 }
 
 bool UnreachableInst::IsClassOf(const Napi::Value &value) {
@@ -2094,7 +2094,7 @@ void TruncInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object TruncInst::New(Napi::Env env, llvm::TruncInst *truncInst) {
-    return constructor.New({Napi::External<llvm::TruncInst>::New(env, truncInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::TruncInst>::New(env, truncInst)}), truncInst);
 }
 
 bool TruncInst::IsClassOf(const Napi::Value &value) {
@@ -2153,7 +2153,7 @@ void ZExtInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ZExtInst::New(Napi::Env env, llvm::ZExtInst *zExtInst) {
-    return constructor.New({Napi::External<llvm::ZExtInst>::New(env, zExtInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ZExtInst>::New(env, zExtInst)}), zExtInst);
 }
 
 bool ZExtInst::IsClassOf(const Napi::Value &value) {
@@ -2212,7 +2212,7 @@ void SExtInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object SExtInst::New(Napi::Env env, llvm::SExtInst *sExtInst) {
-    return constructor.New({Napi::External<llvm::SExtInst>::New(env, sExtInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::SExtInst>::New(env, sExtInst)}), sExtInst);
 }
 
 bool SExtInst::IsClassOf(const Napi::Value &value) {
@@ -2271,7 +2271,7 @@ void FPTruncInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FPTruncInst::New(Napi::Env env, llvm::FPTruncInst *fpTruncInst) {
-    return constructor.New({Napi::External<llvm::FPTruncInst>::New(env, fpTruncInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FPTruncInst>::New(env, fpTruncInst)}), fpTruncInst);
 }
 
 bool FPTruncInst::IsClassOf(const Napi::Value &value) {
@@ -2330,7 +2330,7 @@ void FPExtInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FPExtInst::New(Napi::Env env, llvm::FPExtInst *fpExtInst) {
-    return constructor.New({Napi::External<llvm::FPExtInst>::New(env, fpExtInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FPExtInst>::New(env, fpExtInst)}), fpExtInst);
 }
 
 bool FPExtInst::IsClassOf(const Napi::Value &value) {
@@ -2389,7 +2389,7 @@ void UIToFPInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object UIToFPInst::New(Napi::Env env, llvm::UIToFPInst *uiToFPInst) {
-    return constructor.New({Napi::External<llvm::UIToFPInst>::New(env, uiToFPInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::UIToFPInst>::New(env, uiToFPInst)}), uiToFPInst);
 }
 
 bool UIToFPInst::IsClassOf(const Napi::Value &value) {
@@ -2448,7 +2448,7 @@ void SIToFPInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object SIToFPInst::New(Napi::Env env, llvm::SIToFPInst *siToFPInst) {
-    return constructor.New({Napi::External<llvm::SIToFPInst>::New(env, siToFPInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::SIToFPInst>::New(env, siToFPInst)}), siToFPInst);
 }
 
 bool SIToFPInst::IsClassOf(const Napi::Value &value) {
@@ -2507,7 +2507,7 @@ void FPToUIInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FPToUIInst::New(Napi::Env env, llvm::FPToUIInst *fpToUIInst) {
-    return constructor.New({Napi::External<llvm::FPToUIInst>::New(env, fpToUIInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FPToUIInst>::New(env, fpToUIInst)}), fpToUIInst);
 }
 
 bool FPToUIInst::IsClassOf(const Napi::Value &value) {
@@ -2566,7 +2566,7 @@ void FPToSIInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FPToSIInst::New(Napi::Env env, llvm::FPToSIInst *fpToSIInst) {
-    return constructor.New({Napi::External<llvm::FPToSIInst>::New(env, fpToSIInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FPToSIInst>::New(env, fpToSIInst)}), fpToSIInst);
 }
 
 bool FPToSIInst::IsClassOf(const Napi::Value &value) {
@@ -2625,7 +2625,7 @@ void IntToPtrInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object IntToPtrInst::New(Napi::Env env, llvm::IntToPtrInst *intToPtrInst) {
-    return constructor.New({Napi::External<llvm::IntToPtrInst>::New(env, intToPtrInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::IntToPtrInst>::New(env, intToPtrInst)}), intToPtrInst);
 }
 
 bool IntToPtrInst::IsClassOf(const Napi::Value &value) {
@@ -2684,7 +2684,7 @@ void PtrToIntInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object PtrToIntInst::New(Napi::Env env, llvm::PtrToIntInst *ptrToIntInst) {
-    return constructor.New({Napi::External<llvm::PtrToIntInst>::New(env, ptrToIntInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::PtrToIntInst>::New(env, ptrToIntInst)}), ptrToIntInst);
 }
 
 bool PtrToIntInst::IsClassOf(const Napi::Value &value) {
@@ -2743,7 +2743,7 @@ void BitCastInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object BitCastInst::New(Napi::Env env, llvm::BitCastInst *bitCastInst) {
-    return constructor.New({Napi::External<llvm::BitCastInst>::New(env, bitCastInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::BitCastInst>::New(env, bitCastInst)}), bitCastInst);
 }
 
 bool BitCastInst::IsClassOf(const Napi::Value &value) {
@@ -2802,7 +2802,7 @@ void AddrSpaceCastInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object AddrSpaceCastInst::New(Napi::Env env, llvm::AddrSpaceCastInst *addrSpaceCastInst) {
-    return constructor.New({Napi::External<llvm::AddrSpaceCastInst>::New(env, addrSpaceCastInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::AddrSpaceCastInst>::New(env, addrSpaceCastInst)}), addrSpaceCastInst);
 }
 
 bool AddrSpaceCastInst::IsClassOf(const Napi::Value &value) {
@@ -2861,7 +2861,7 @@ void FreezeInst::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object FreezeInst::New(Napi::Env env, llvm::FreezeInst *freezeInst) {
-    return constructor.New({Napi::External<llvm::FreezeInst>::New(env, freezeInst)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::FreezeInst>::New(env, freezeInst)}), freezeInst);
 }
 
 bool FreezeInst::IsClassOf(const Napi::Value &value) {

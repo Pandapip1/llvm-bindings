@@ -39,7 +39,7 @@ void Function::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object Function::New(Napi::Env env, llvm::Function *function) {
-    return constructor.New({Napi::External<llvm::Function>::New(env, function)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Function>::New(env, function)}), function);
 }
 
 bool Function::IsClassOf(const Napi::Value &value) {

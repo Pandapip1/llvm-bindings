@@ -16,7 +16,7 @@ void Argument::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object Argument::New(Napi::Env env, llvm::Argument *argument) {
-    return constructor.New({Napi::External<llvm::Argument>::New(env, argument)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::Argument>::New(env, argument)}), argument);
 }
 
 bool Argument::IsClassOf(const Napi::Value &value) {
@@ -60,6 +60,7 @@ Argument::Argument(const Napi::CallbackInfo &info) : ObjectWrap(info) {
         argNo = info[3].As<Napi::Number>();
     }
     argument = new llvm::Argument(type, name, func, argNo);
+    KeepOwnerAlive(info.This().As<Napi::Object>(), argument);
 }
 
 llvm::Argument *Argument::getLLVMPrimitive() {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/ADT/APFloat.h>
 
@@ -18,5 +19,5 @@ public:
     llvm::APFloat &getLLVMPrimitive();
 
 private:
-    llvm::APFloat *apFloat = nullptr;
+    std::unique_ptr<llvm::APFloat> apFloat;
 };

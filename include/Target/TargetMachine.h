@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <napi.h>
 #include <llvm/Target/TargetMachine.h>
 
@@ -16,7 +17,11 @@ public:
     explicit TargetMachine(const Napi::CallbackInfo &info);
 
 private:
-    llvm::TargetMachine *targetMachine = nullptr;
+    std::unique_ptr<llvm::TargetMachine> targetMachine;
+
+    llvm::TargetMachine &getLLVMPrimitive();
+
+    void dispose(const Napi::CallbackInfo &info);
 
     Napi::Value createDataLayout(const Napi::CallbackInfo &info);
 

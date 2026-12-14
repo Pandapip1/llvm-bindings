@@ -33,8 +33,10 @@ void Module::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("getGlobalVariable", &Module::getGlobalVariable),
             InstanceMethod("addModuleFlag", &Module::addModuleFlag),
             InstanceMethod("empty", &Module::empty),
-            InstanceMethod("print", &Module::print)
+            InstanceMethod("print", &Module::print),
+            InstanceMethod("dispose", &Module::dispose)
     });
+    DefineSymbolDispose(env, func);
     constructor = Napi::Persistent(func);
     constructor.SuppressDestruct();
     exports.Set("Module", func);
@@ -45,7 +47,11 @@ bool Module::IsClassOf(const Napi::Value &value) {
 }
 
 Napi::Object Module::New(Napi::Env env, llvm::Module *module) {
-    return constructor.New({Napi::External<llvm::Module>::New(env, module)});
+    return New(env, FindModuleOwner(env, module));
+}
+
+Napi::Object Module::New(Napi::Env env, std::shared_ptr<ModuleOwner> owner) {
+    return constructor.New({Napi::External<std::shared_ptr<ModuleOwner>>::New(env, &owner)});
 }
 
 llvm::Module *Module::Extract(const Napi::Value &value) {
@@ -55,18 +61,28 @@ llvm::Module *Module::Extract(const Napi::Value &value) {
     return Unwrap(value.As<Napi::Object>())->getLLVMPrimitive();
 }
 
+std::shared_ptr<ModuleOwner> Module::ExtractOwner(const Napi::Value &value) {
+    Module *wrapper = Unwrap(value.As<Napi::Object>());
+    wrapper->getLLVMPrimitive();
+    return wrapper->owner;
+}
+
+std::unique_ptr<llvm::Module> Module::Consume(const Napi::Value &value) {
+    return ExtractOwner(value)->consume();
+}
+
 Module::Module(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     Napi::Env env = info.Env();
     if (info.IsConstructCall()) {
         unsigned argsLen = info.Length();
         if (argsLen >= 1 && info[0].IsExternal()) {
-            auto external = info[0].As<Napi::External<llvm::Module>>();
-            module = external.Data();
+            auto external = info[0].As<Napi::External<std::shared_ptr<ModuleOwner>>>();
+            owner = *external.Data();
             return;
         } else if (argsLen >= 2 && info[0].IsString() && LLVMContext::IsClassOf(info[1])) {
             const std::string &moduleID = info[0].As<Napi::String>();
             llvm::LLVMContext &context = LLVMContext::Extract(info[1]);
-            module = new llvm::Module(moduleID, context);
+            owner = CreateModuleOwner(env, std::make_unique<llvm::Module>(moduleID, context));
             return;
         }
     }
@@ -74,46 +90,59 @@ Module::Module(const Napi::CallbackInfo &info) : ObjectWrap(info) {
 }
 
 llvm::Module *Module::getLLVMPrimitive() {
+    if (!owner) {
+        throw Napi::Error::New(Env(), ErrMsg::Class::Module::disposed);
+    }
+    llvm::Module *module = owner->get();
+    if (!module) {
+        throw Napi::Error::New(Env(), ErrMsg::Class::Module::consumed);
+    }
     return module;
+}
+
+void Module::dispose(const Napi::CallbackInfo &info) {
+    if (!owner) {
+        throw Napi::Error::New(info.Env(), ErrMsg::Class::Module::disposed);
+    }
+    owner.reset();
 }
 
 Napi::Value Module::getModuleIdentifier(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    return Napi::String::New(env, module->getModuleIdentifier());
+    return Napi::String::New(env, getLLVMPrimitive()->getModuleIdentifier());
 }
 
 Napi::Value Module::getSourceFileName(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    return Napi::String::New(env, module->getSourceFileName());
+    return Napi::String::New(env, getLLVMPrimitive()->getSourceFileName());
 }
 
 Napi::Value Module::getName(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    return Napi::String::New(env, module->getName().str());
+    return Napi::String::New(env, getLLVMPrimitive()->getName().str());
 }
 
 Napi::Value Module::getDataLayoutStr(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    const std::string &dlStr = module->getDataLayoutStr();
+    const std::string &dlStr = getLLVMPrimitive()->getDataLayoutStr();
     return Napi::String::New(env, dlStr);
 }
 
 Napi::Value Module::getDataLayout(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    const llvm::DataLayout &dataLayout = module->getDataLayout();
-    return DataLayout::New(env, const_cast<llvm::DataLayout *>(&dataLayout));
+    return DataLayout::New(env, new llvm::DataLayout(getLLVMPrimitive()->getDataLayout()));
 }
 
 Napi::Value Module::getTargetTriple(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    return Napi::String::New(env, module->getTargetTriple().str());
+    return Napi::String::New(env, getLLVMPrimitive()->getTargetTriple().str());
 }
 
 void Module::setModuleIdentifier(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     if (info.Length() == 1 && info[0].IsString()) {
         const std::string &moduleID = info[0].As<Napi::String>();
-        module->setModuleIdentifier(moduleID);
+        getLLVMPrimitive()->setModuleIdentifier(moduleID);
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Module::setModuleIdentifier);
@@ -123,7 +152,7 @@ void Module::setSourceFileName(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     if (info.Length() == 1 && info[0].IsString()) {
         const std::string &sourceFileName = info[0].As<Napi::String>();
-        module->setSourceFileName(sourceFileName);
+        getLLVMPrimitive()->setSourceFileName(sourceFileName);
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Module::setSourceFileName);
@@ -134,11 +163,11 @@ void Module::setDataLayout(const Napi::CallbackInfo &info) {
     if (info.Length() == 1) {
         if (info[0].IsString()) {
             const std::string &desc = info[0].As<Napi::String>();
-            module->setDataLayout(desc);
+            getLLVMPrimitive()->setDataLayout(desc);
             return;
         } else if (DataLayout::IsClassOf(info[0])) {
             llvm::DataLayout &dl = DataLayout::Extract(info[0]);
-            module->setDataLayout(dl);
+            getLLVMPrimitive()->setDataLayout(dl);
             return;
         }
     }
@@ -149,7 +178,7 @@ void Module::setTargetTriple(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     if (info.Length() == 1 && info[0].IsString()) {
         const std::string &triple = info[0].As<Napi::String>();
-        module->setTargetTriple(llvm::Triple(triple));
+        getLLVMPrimitive()->setTargetTriple(llvm::Triple(triple));
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Module::setTargetTriple);
@@ -160,7 +189,7 @@ Napi::Value Module::getOrInsertFunction(const Napi::CallbackInfo &info) {
     if (info.Length() == 2 && info[0].IsString() && FunctionType::IsClassOf(info[1])) {
         std::string functionName = info[0].As<Napi::String>();
         llvm::FunctionType *funcType = FunctionType::Extract(info[1]);
-        llvm::FunctionCallee callee = module->getOrInsertFunction(functionName, funcType);
+        llvm::FunctionCallee callee = getLLVMPrimitive()->getOrInsertFunction(functionName, funcType);
         return FunctionCallee::New(env, callee);
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Module::getOrInsertFunction);
@@ -170,7 +199,7 @@ Napi::Value Module::getFunction(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     if (info.Length() == 1 && info[0].IsString()) {
         std::string functionName = info[0].As<Napi::String>();
-        llvm::Function *function = module->getFunction(functionName);
+        llvm::Function *function = getLLVMPrimitive()->getFunction(functionName);
         if (function) {
             return Function::New(env, function);
         }
@@ -189,7 +218,7 @@ Napi::Value Module::getGlobalVariable(const Napi::CallbackInfo &info) {
         if (argsLen == 2) {
             allowInternal = info[1].As<Napi::Boolean>();
         }
-        llvm::GlobalVariable *global = module->getGlobalVariable(name, allowInternal);
+        llvm::GlobalVariable *global = getLLVMPrimitive()->getGlobalVariable(name, allowInternal);
         if (global) {
             return GlobalVariable::New(env, global);
         }
@@ -206,7 +235,7 @@ void Module::addModuleFlag(const Napi::CallbackInfo &info) {
             auto behavior = llvm::Module::ModFlagBehavior(behaviorNum);
             const std::string &key = info[1].As<Napi::String>();
             unsigned value = info[2].As<Napi::Number>();
-            module->addModuleFlag(behavior, key, value);
+            getLLVMPrimitive()->addModuleFlag(behavior, key, value);
             return;
         }
     }
@@ -215,14 +244,14 @@ void Module::addModuleFlag(const Napi::CallbackInfo &info) {
 
 Napi::Value Module::empty(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    return Napi::Boolean::New(env, module->empty());
+    return Napi::Boolean::New(env, getLLVMPrimitive()->empty());
 }
 
 Napi::Value Module::print(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     std::string text;
     llvm::raw_string_ostream ostream(text);
-    module->print(ostream, nullptr);
+    getLLVMPrimitive()->print(ostream, nullptr);
     ostream.flush();
     return Napi::String::New(env, text);
 }
