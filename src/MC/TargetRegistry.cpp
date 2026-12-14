@@ -77,6 +77,10 @@ Napi::Value Target::createTargetMachine(const Napi::CallbackInfo &info) {
     }
     llvm::TargetMachine *targetMachinePtr = target->createTargetMachine(
         llvm::Triple(targetTriple), cpu, features, options, relocModel, codeModel, optLevel, jit);
+    if (targetMachinePtr == nullptr) {
+        throw Napi::Error::New(env, "Target " + std::string(target->getName()) + " cannot create a TargetMachine for " + targetTriple
+                                    + ": call InitializeAllTargets() and InitializeAllTargetMCs() (or the InitializeNativeTarget* functions) first");
+    }
     return TargetMachine::New(env, targetMachinePtr);
 }
 
