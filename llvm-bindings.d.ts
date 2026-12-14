@@ -1901,6 +1901,15 @@ declare namespace llvm {
 
         public createSubroutineType(paramTypes: DITypeRefArray): DISubroutineType;
 
+        public createPointerType(pointeeType: DIType | null, sizeInBits: number, alignInBits?: number, name?: string): DIDerivedType;
+
+        public createMemberType(scope: DIScope, name: string, file: DIFile, line: number, sizeInBits: number, alignInBits: number, offsetInBits: number, flags: number, type: DIType): DIDerivedType;
+
+        public createStructType(scope: DIScope, name: string, file: DIFile, line: number, sizeInBits: number, alignInBits: number, flags: number, derivedFrom: DIType | null, elements: DIType[]): DICompositeType;
+
+        /** One subrange per dimension, each starting at 0 with the given count. */
+        public createArrayType(sizeInBits: number, alignInBits: number, elementType: DIType, counts: number[]): DICompositeType;
+
         public createExpression(): DIExpression;
 
         public createParameterVariable(scope: DIScope, name: string, argNo: number, file: DIFile, line: number, type: DIType, alwaysPreserve?: boolean): DILocalVariable;

@@ -36,6 +36,14 @@ private:
 
     Napi::Value createSubroutineType(const Napi::CallbackInfo &info);
 
+    Napi::Value createPointerType(const Napi::CallbackInfo &info);
+
+    Napi::Value createMemberType(const Napi::CallbackInfo &info);
+
+    Napi::Value createStructType(const Napi::CallbackInfo &info);
+
+    Napi::Value createArrayType(const Napi::CallbackInfo &info);
+
     Napi::Value createExpression(const Napi::CallbackInfo &info);
 
     Napi::Value createParameterVariable(const Napi::CallbackInfo &info);

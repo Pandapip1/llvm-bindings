@@ -542,6 +542,10 @@ namespace ErrMsg {
             constexpr const char *createBasicType = "DIBuilder.createBasicType needs to be called with (name: string, sizeInBits: number, encoding: number)";
             constexpr const char *getOrCreateTypeArray = "DIBuilder.getOrCreateTypeArray needs to be called with (elements: Metadata[])";
             constexpr const char *createSubroutineType = "DIBuilder.createSubroutineType needs to be called with (paramTypes: DITypeRefArray)";
+            constexpr const char *createPointerType = "DIBuilder.createPointerType needs to be called with (pointeeType: DIType | null, sizeInBits: number, alignInBits?: number, name?: string)";
+            constexpr const char *createMemberType = "DIBuilder.createMemberType needs to be called with (scope: DIScope, name: string, file: DIFile, line: number, sizeInBits: number, alignInBits: number, offsetInBits: number, flags: number, type: DIType)";
+            constexpr const char *createStructType = "DIBuilder.createStructType needs to be called with (scope: DIScope, name: string, file: DIFile, line: number, sizeInBits: number, alignInBits: number, flags: number, derivedFrom: DIType | null, elements: DIType[])";
+            constexpr const char *createArrayType = "DIBuilder.createArrayType needs to be called with (sizeInBits: number, alignInBits: number, elementType: DIType, counts: number[])";
             constexpr const char *createParameterVariable = "DIBuilder.createParameterVariable needs to be called with (scope: DIScope, name: string, argNo: number, file: DIFile, line: number, type: DIType, alwaysPreserve?: boolean)";
             constexpr const char *createAutoVariable = "DIBuilder.createAutoVariable needs to be called with (scope: DIScope, name: string, file: DIFile, line: number, type: DIType, alwaysPreserve?: boolean)";
             constexpr const char *createGlobalVariableExpression = "DIBuilder.createGlobalVariableExpression needs to be called with (context: DIScope, name: string, linkage: string, file: DIFile, line: number, type: DIType, IsLocalToUnit: boolean)";
