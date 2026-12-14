@@ -56,6 +56,14 @@ private:
 
     void setPersonalityFn(const Napi::CallbackInfo &info);
 
+    Napi::Value hasGC(const Napi::CallbackInfo &info);
+
+    Napi::Value getGC(const Napi::CallbackInfo &info);
+
+    void setGC(const Napi::CallbackInfo &info);
+
+    void clearGC(const Napi::CallbackInfo &info);
+
     void setDoesNotThrow(const Napi::CallbackInfo &info);
 
     void setSubprogram(const Napi::CallbackInfo &info);

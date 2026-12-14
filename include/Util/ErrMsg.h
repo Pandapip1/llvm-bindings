@@ -157,6 +157,9 @@ namespace ErrMsg {
             constexpr const char *constructor = "ConstantTokenNone.constructor needs to be called with new (external: Napi::External<llvm::ConstantTokenNone>)";
             constexpr const char *get = "ConstantTokenNone.get needs to be called with (context: LLVMContext)";
         }
+        namespace OperandBundleDef {
+            constexpr const char *constructor = "OperandBundleDef.constructor needs to be called with new (tag: string, inputs: Value[])";
+        }
         namespace UndefValue {
             constexpr const char *constructor = "UndefValue.constructor needs to be called with new (external: Napi::External<llvm::UndefValue>)";
             constexpr const char *get = "UndefValue.get needs to be called with (type: Type)";
@@ -178,6 +181,7 @@ namespace ErrMsg {
         namespace Function {
             constexpr const char *constructor = "Function.constructor needs to be called with new (external: Napi::External<llvm::Function>)";
             constexpr const char *Create = "Function.Create needs to be called with: (funcType: FunctionType, linkage: number, name?: string, module?: Module)";
+            constexpr const char *setGC = "Function.setGC needs to be called with (name: string)";
             constexpr const char *getArg = "Function.getArg needs to be called with (i: number)";
             constexpr const char *addBasicBlock = "Function.addBasicBlock needs to be called with (basicBlock: BasicBlock)";
             constexpr const char *insertAfter = "Function.insertAfter needs to be called with (where: BasicBlock, basicBlock: BasicBlock)";
@@ -600,6 +604,20 @@ namespace ErrMsg {
         namespace TargetRegistry {
             constexpr const char *lookupTarget = "TargetRegistry.lookupTarget needs to be called with (triple: string)";
         }
+        namespace LLJIT {
+            constexpr const char *constructor = "LLJIT.constructor needs to be called with new ()";
+            constexpr const char *disposed = "LLJIT has been disposed";
+            constexpr const char *addModule = "LLJIT.addModule needs to be called with (module: Module)";
+            constexpr const char *defineSymbol = "LLJIT.defineSymbol needs to be called with (name: string, address: bigint)";
+            constexpr const char *lookup = "LLJIT.lookup needs to be called with (name: string)";
+            constexpr const char *runAsMain = "LLJIT.runAsMain needs to be called with (name: string, args: string[])";
+            constexpr const char *runAsVoidFunction = "LLJIT.runAsVoidFunction needs to be called with (name: string)";
+            constexpr const char *runAsIntFunction = "LLJIT.runAsIntFunction needs to be called with (name: string, arg: number)";
+        }
+        namespace Triple {
+            constexpr const char *constructor = "Triple.constructor needs to be called with new (triple: string)";
+            constexpr const char *normalize = "Triple.normalize needs to be called with (triple: string)";
+        }
         namespace TargetMachine {
             constexpr const char *constructor = "TargetMachine.constructor needs to be called with new (external: Napi::External<llvm::TargetMachine>)";
             constexpr const char *disposed = "TargetMachine has been disposed";
@@ -607,6 +625,7 @@ namespace ErrMsg {
     }
     namespace Namespace::Intrinsic {
         constexpr const char *getDeclaration = "Intrinsic.getDeclaration needs to be called with: (module: Module, id: number, types?: [])";
+        constexpr const char *lookupIntrinsicID = "Intrinsic.lookupIntrinsicID needs to be called with: (name: string)";
     }
     namespace Function {
         constexpr const char *WriteBitcodeToFile = "WriteBitcodeToFile needs to be called with: (module: Module, filename: string)";

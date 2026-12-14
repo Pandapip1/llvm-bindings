@@ -518,12 +518,33 @@ Napi::Value IRBuilder::CreateIndirectBr(const Napi::CallbackInfo &info) {
     throw Napi::TypeError::New(env, ErrMsg::Class::IRBuilder::CreateIndirectBr);
 }
 
+static bool isCallee(const Napi::Value &value) {
+    return !value.IsNull() && (Function::IsClassOf(value) || FunctionCallee::IsClassOf(value));
+}
+
+static llvm::FunctionCallee extractCallee(const Napi::Value &value) {
+    if (Function::IsClassOf(value)) {
+        return llvm::FunctionCallee(Function::Extract(value));
+    }
+    return FunctionCallee::Extract(value);
+}
+
 Napi::Value IRBuilder::CreateInvoke(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     unsigned argsLen = info.Length();
     llvm::InvokeInst *invokeInst = nullptr;
     std::vector<llvm::Value *> calleeArgs;
-    if (argsLen == 3 && Function::IsClassOf(info[0]) && BasicBlock::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) ||
+    std::vector<llvm::OperandBundleDef> bundles;
+    if ((argsLen == 5 || argsLen == 6 && info[5].IsString()) && isCallee(info[0]) && BasicBlock::IsClassOf(info[1]) &&
+        BasicBlock::IsClassOf(info[2]) && info[3].IsArray() && info[4].IsArray()) {
+        if (assembleArray<WrappedValue>(info[3].As<Napi::Array>(), calleeArgs) &&
+            assembleOperandBundles(info[4].As<Napi::Array>(), bundles)) {
+            llvm::BasicBlock *normalDest = BasicBlock::Extract(info[1]);
+            llvm::BasicBlock *unwindDest = BasicBlock::Extract(info[2]);
+            std::string name = argsLen == 6 ? std::string(info[5].As<Napi::String>()) : "";
+            invokeInst = builder->CreateInvoke(extractCallee(info[0]), normalDest, unwindDest, calleeArgs, bundles, name);
+        }
+    } else if (argsLen == 3 && Function::IsClassOf(info[0]) && BasicBlock::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) ||
         argsLen == 4 && Function::IsClassOf(info[0]) && BasicBlock::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) && info[3].IsString()) {
         llvm::Function *callee = Function::Extract(info[0]);
         llvm::BasicBlock *normalDest = BasicBlock::Extract(info[1]);
@@ -819,7 +840,23 @@ Napi::Value IRBuilder::CreateCall(const Napi::CallbackInfo &info) {
     unsigned argsLen = info.Length();
     llvm::CallInst *callInst = nullptr;
     std::vector<llvm::Value *> calleeArgs;
-    if (argsLen == 1 && Function::IsClassOf(info[0]) ||
+    std::vector<llvm::OperandBundleDef> bundles;
+    if ((argsLen == 3 || argsLen == 4 && info[3].IsString()) && isCallee(info[0]) && info[1].IsArray() && info[2].IsArray()) {
+        if (assembleArray<WrappedValue>(info[1].As<Napi::Array>(), calleeArgs) &&
+            assembleOperandBundles(info[2].As<Napi::Array>(), bundles)) {
+            std::string name = argsLen == 4 ? std::string(info[3].As<Napi::String>()) : "";
+            callInst = builder->CreateCall(extractCallee(info[0]), calleeArgs, bundles, name);
+        }
+    } else if ((argsLen == 4 || argsLen == 5 && info[4].IsString()) && FunctionType::IsClassOf(info[0]) && Value::IsClassOf(info[1]) &&
+               info[2].IsArray() && info[3].IsArray()) {
+        if (assembleArray<WrappedValue>(info[2].As<Napi::Array>(), calleeArgs) &&
+            assembleOperandBundles(info[3].As<Napi::Array>(), bundles)) {
+            llvm::FunctionType *funcType = FunctionType::Extract(info[0]);
+            llvm::Value *callee = Value::Extract(info[1]);
+            std::string name = argsLen == 5 ? std::string(info[4].As<Napi::String>()) : "";
+            callInst = builder->CreateCall(funcType, callee, calleeArgs, bundles, name);
+        }
+    } else if (argsLen == 1 && Function::IsClassOf(info[0]) ||
         argsLen == 2 && Function::IsClassOf(info[0]) && info[1].IsString()) {
         llvm::Function *callee = Function::Extract(info[0]);
         std::string name = argsLen == 2 ? std::string(info[1].As<Napi::String>()) : "";

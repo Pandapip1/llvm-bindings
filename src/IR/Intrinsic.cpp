@@ -25,6 +25,15 @@ Napi::Value getDeclaration(const Napi::CallbackInfo &info) {
     throw Napi::TypeError::New(env, ErrMsg::Namespace::Intrinsic::getDeclaration);
 }
 
+static Napi::Value lookupIntrinsicID(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 1 && info[0].IsString()) {
+        const std::string &name = info[0].As<Napi::String>();
+        return Napi::Number::New(env, llvm::Intrinsic::lookupIntrinsicID(name));
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Namespace::Intrinsic::lookupIntrinsicID);
+}
+
 void Intrinsic::Init(Napi::Env env, Napi::Object &exports) {
     Napi::Object intrinsicNS = Napi::Object::New(env);
     intrinsicNS.Set("abs", Napi::Number::New(env, llvm::Intrinsic::abs));
@@ -102,6 +111,14 @@ void Intrinsic::Init(Napi::Env env, Napi::Object &exports) {
     intrinsicNS.Set("exp2", Napi::Number::New(env, llvm::Intrinsic::exp2));
     intrinsicNS.Set("expect", Napi::Number::New(env, llvm::Intrinsic::expect));
     intrinsicNS.Set("expect_with_probability", Napi::Number::New(env, llvm::Intrinsic::expect_with_probability));
+    intrinsicNS.Set("experimental_deoptimize", Napi::Number::New(env, llvm::Intrinsic::experimental_deoptimize));
+    intrinsicNS.Set("experimental_gc_relocate", Napi::Number::New(env, llvm::Intrinsic::experimental_gc_relocate));
+    intrinsicNS.Set("experimental_gc_result", Napi::Number::New(env, llvm::Intrinsic::experimental_gc_result));
+    intrinsicNS.Set("experimental_gc_statepoint", Napi::Number::New(env, llvm::Intrinsic::experimental_gc_statepoint));
+    intrinsicNS.Set("experimental_guard", Napi::Number::New(env, llvm::Intrinsic::experimental_guard));
+    intrinsicNS.Set("experimental_patchpoint", Napi::Number::New(env, llvm::Intrinsic::experimental_patchpoint));
+    intrinsicNS.Set("experimental_patchpoint_void", Napi::Number::New(env, llvm::Intrinsic::experimental_patchpoint_void));
+    intrinsicNS.Set("experimental_stackmap", Napi::Number::New(env, llvm::Intrinsic::experimental_stackmap));
     intrinsicNS.Set("fabs", Napi::Number::New(env, llvm::Intrinsic::fabs));
     intrinsicNS.Set("floor", Napi::Number::New(env, llvm::Intrinsic::floor));
     intrinsicNS.Set("fma", Napi::Number::New(env, llvm::Intrinsic::fma));
@@ -344,5 +361,6 @@ void Intrinsic::Init(Napi::Env env, Napi::Object &exports) {
     intrinsicNS.Set("xray_customevent", Napi::Number::New(env, llvm::Intrinsic::xray_customevent));
     intrinsicNS.Set("xray_typedevent", Napi::Number::New(env, llvm::Intrinsic::xray_typedevent));
     intrinsicNS.Set("getDeclaration", Napi::Function::New(env, getDeclaration));
+    intrinsicNS.Set("lookupIntrinsicID", Napi::Function::New(env, lookupIntrinsicID));
     exports.Set("Intrinsic", intrinsicNS);
 }

@@ -119,4 +119,5 @@ void InitIR(Napi::Env env, Napi::Object &exports) {
     CallingConv::Init(env, exports);
     FunctionPassManager::Init(env, exports);
     ModulePassManager::Init(env, exports);
+    OperandBundleDef::Init(env, exports);
 }
