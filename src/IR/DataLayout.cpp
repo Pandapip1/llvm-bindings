@@ -34,7 +34,11 @@ DataLayout::DataLayout(const Napi::CallbackInfo &info) : ObjectWrap(info) {
         auto external = info[0].As<Napi::External<llvm::DataLayout>>();
         dataLayout = external.Data();
     } else if (info[0].IsString()) {
-        dataLayout = new llvm::DataLayout(std::string(info[0].As<Napi::String>()));
+        llvm::Expected<llvm::DataLayout> parsed = llvm::DataLayout::parse(std::string(info[0].As<Napi::String>()));
+        if (!parsed) {
+            throw Napi::Error::New(env, "DataLayout: " + llvm::toString(parsed.takeError()));
+        }
+        dataLayout = new llvm::DataLayout(std::move(*parsed));
     }
 }
 

@@ -1,3 +1,4 @@
+#include <llvm/IR/Verifier.h>
 #include "Target/index.h"
 #include "IR/index.h"
 #include "Util/index.h"
@@ -43,12 +44,27 @@ Napi::Value TargetMachine::createDataLayout(const Napi::CallbackInfo &info) {
     return DataLayout::New(env, dataLayout);
 }
 
+static void checkEmittable(Napi::Env env, const llvm::TargetMachine &targetMachine, const llvm::Module &module) {
+    if (!targetMachine.isCompatibleDataLayout(module.getDataLayout())) {
+        throw Napi::Error::New(env, "Module data layout \"" + module.getDataLayoutStr() +
+                                    "\" does not match the target's \"" +
+                                    targetMachine.createDataLayout().getStringRepresentation() +
+                                    "\": call module.setDataLayout(targetMachine.createDataLayout()) first");
+    }
+    std::string problems;
+    llvm::raw_string_ostream stream(problems);
+    if (llvm::verifyModule(module, &stream)) {
+        throw Napi::Error::New(env, "Module is not valid IR and cannot be compiled:\n" + problems);
+    }
+}
+
 void TargetMachine::emitToFile(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
     if (info.Length() < 3 || !Module::IsClassOf(info[0]) || info[0].IsNull() || !info[1].IsString() || !info[2].IsNumber()) {
         throw Napi::TypeError::New(env, "emitToFile requires (Module, string, number)");
     }
     llvm::Module *module = Module::Extract(info[0]);
+    checkEmittable(env, *targetMachine, *module);
     std::string path = info[1].As<Napi::String>();
     auto fileType = static_cast<llvm::CodeGenFileType>(info[2].As<Napi::Number>().Uint32Value());
 
@@ -72,6 +88,7 @@ Napi::Value TargetMachine::emitToBuffer(const Napi::CallbackInfo &info) {
         throw Napi::TypeError::New(env, "emitToBuffer requires (Module, number)");
     }
     llvm::Module *module = Module::Extract(info[0]);
+    checkEmittable(env, *targetMachine, *module);
     auto fileType = static_cast<llvm::CodeGenFileType>(info[1].As<Napi::Number>().Uint32Value());
 
     llvm::SmallVector<char, 0> buffer;
