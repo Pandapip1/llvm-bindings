@@ -576,6 +576,10 @@ namespace ErrMsg {
         namespace TargetRegistry {
             constexpr const char *lookupTarget = "TargetRegistry.lookupTarget needs to be called with (triple: string)";
         }
+        namespace Triple {
+            constexpr const char *constructor = "Triple.constructor needs to be called with new (triple: string)";
+            constexpr const char *normalize = "Triple.normalize needs to be called with (triple: string)";
+        }
         namespace TargetMachine {
             constexpr const char *constructor = "TargetMachine.constructor needs to be called with new (external: Napi::External<llvm::TargetMachine>)";
         }

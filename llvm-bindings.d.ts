@@ -2273,6 +2273,46 @@ declare namespace llvm {
         public constructor();
     }
 
+    /**
+     * A target triple. getArch, getVendor, getOS, getEnvironment and getObjectFormat return the type name of the parsed
+     * enum value, as Triple::getArchTypeName(getArch()) and its siblings do: for example "x86_64", "apple", "linux",
+     * "msvc" and "elf", and "unknown" when the component is missing.
+     */
+    class Triple {
+        public constructor(triple: string);
+
+        /** The normalized form of a triple, for example "x86_64-unknown-linux-gnu" for "x86_64-linux-gnu". */
+        public static normalize(triple: string): string;
+
+        public str(): string;
+
+        public getArch(): string;
+
+        public getVendor(): string;
+
+        public getOS(): string;
+
+        public getEnvironment(): string;
+
+        public getObjectFormat(): string;
+
+        public isArch64Bit(): boolean;
+
+        public isOSWindows(): boolean;
+
+        public isOSDarwin(): boolean;
+
+        public isOSLinux(): boolean;
+
+        public isOSBinFormatELF(): boolean;
+
+        public isOSBinFormatMachO(): boolean;
+
+        public isOSBinFormatCOFF(): boolean;
+
+        public isOSBinFormatWasm(): boolean;
+    }
+
     class TargetMachine {
         public createDataLayout(): DataLayout;
 
