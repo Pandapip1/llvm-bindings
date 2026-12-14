@@ -46,7 +46,7 @@ namespace {
         return nullptr;
     }
 
-    void releaseOwner(Napi::Env, std::shared_ptr<void> *owner) {
+    void releaseOwner(Napi::BasicEnv, std::shared_ptr<void> *owner) {
         delete owner;
     }
 
