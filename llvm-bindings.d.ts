@@ -103,6 +103,8 @@ declare namespace llvm {
             Builtin: number;
             Cold: number;
             Convergent: number;
+            CoroDestroyOnlyWhenComplete: number;
+            CoroElideSafe: number;
             DisableSanitizerInstrumentation: number;
             Hot: number;
             ImmArg: number;
@@ -138,6 +140,7 @@ declare namespace llvm {
             OptForFuzzing: number;
             OptimizeForSize: number;
             OptimizeNone: number;
+            PresplitCoroutine: number;
             ReadNone: number;
             ReadOnly: number;
             Returned: number;
