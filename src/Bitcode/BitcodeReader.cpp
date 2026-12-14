@@ -17,7 +17,7 @@ static Napi::Value parseBitcodeFile(const Napi::CallbackInfo &info) {
     if (!module) {
         throw Napi::Error::New(env, "parseBitcodeFile: " + llvm::toString(module.takeError()));
     }
-    return Module::New(env, module->release());
+    return Module::New(env, CreateModuleOwner(env, std::move(*module)));
 }
 
 void InitBitcodeReader(Napi::Env env, Napi::Object &exports) {

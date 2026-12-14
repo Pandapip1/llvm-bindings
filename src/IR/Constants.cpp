@@ -644,7 +644,7 @@ void ConstantTokenNone::Init(Napi::Env env, Napi::Object &exports) {
 }
 
 Napi::Object ConstantTokenNone::New(Napi::Env env, llvm::ConstantTokenNone *tokenNone) {
-    return constructor.New({Napi::External<llvm::ConstantTokenNone>::New(env, tokenNone)});
+    return KeepOwnerAlive(constructor.New({Napi::External<llvm::ConstantTokenNone>::New(env, tokenNone)}), tokenNone);
 }
 
 bool ConstantTokenNone::IsClassOf(const Napi::Value &value) {
