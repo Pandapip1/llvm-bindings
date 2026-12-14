@@ -113,6 +113,8 @@ declare namespace llvm {
             Builtin: number;
             Cold: number;
             Convergent: number;
+            CoroDestroyOnlyWhenComplete: number;
+            CoroElideSafe: number;
             DisableSanitizerInstrumentation: number;
             Hot: number;
             ImmArg: number;
@@ -148,6 +150,7 @@ declare namespace llvm {
             OptForFuzzing: number;
             OptimizeForSize: number;
             OptimizeNone: number;
+            PresplitCoroutine: number;
             ReadNone: number;
             ReadOnly: number;
             Returned: number;
@@ -709,6 +712,14 @@ declare namespace llvm {
         protected constructor();
     }
 
+    class ConstantTokenNone extends Constant {
+        public static get(context: LLVMContext): ConstantTokenNone;
+
+        public getType(): Type;
+
+        protected constructor();
+    }
+
     class UndefValue extends Constant {
         public static get(type: Type): UndefValue;
 
@@ -818,6 +829,15 @@ declare namespace llvm {
         public hasPersonalityFn(): boolean;
 
         public setPersonalityFn(fn: Constant): void;
+
+        public hasGC(): boolean;
+
+        /** The garbage collector strategy name, or null if none is set. */
+        public getGC(): string | null;
+
+        public setGC(name: string): void;
+
+        public clearGC(): void;
 
         public setDoesNotThrow(): void;
 
@@ -1211,6 +1231,8 @@ declare namespace llvm {
     }
 
     class CatchSwitchInst extends Instruction {
+        public addHandler(dest: BasicBlock): void;
+
         // duplicated
         public getType(): Type;
 
@@ -1420,6 +1442,14 @@ declare namespace llvm {
         SequentiallyConsistent: number;
     };
 
+    class OperandBundleDef {
+        public constructor(tag: string, inputs: Value[]);
+
+        public getTag(): string;
+
+        public input_size(): number;
+    }
+
     class IRBuilder {
         public constructor(context: LLVMContext);
         public constructor(theBB: BasicBlock);
@@ -1525,6 +1555,7 @@ declare namespace llvm {
         public CreateInvoke(callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
         public CreateInvoke(callee: FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, name?: string): InvokeInst;
         public CreateInvoke(callee: FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
+        public CreateInvoke(callee: Function | FunctionCallee, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], bundles: OperandBundleDef[], name?: string): InvokeInst;
         public CreateInvoke(funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, name?: string): InvokeInst;
         public CreateInvoke(funcType: FunctionType, callee: Function, normalDest: BasicBlock, unwindDest: BasicBlock, args: Value[], name?: string): InvokeInst;
 
@@ -1730,6 +1761,8 @@ declare namespace llvm {
         public CreateCall(callee: FunctionCallee, args: Value[], name?: string): CallInst;
         public CreateCall(funcType: FunctionType, callee: Value, name?: string): CallInst;
         public CreateCall(funcType: FunctionType, callee: Value, args: Value[], name?: string): CallInst;
+        public CreateCall(callee: Function | FunctionCallee, args: Value[], bundles: OperandBundleDef[], name?: string): CallInst;
+        public CreateCall(funcType: FunctionType, callee: Value, args: Value[], bundles: OperandBundleDef[], name?: string): CallInst;
 
         public CreateSelect(cond: Value, trueValue: Value, falseValue: Value, name?: string): Value;
 
@@ -1738,6 +1771,16 @@ declare namespace llvm {
         public CreateInsertValue(agg: Value, value: Value, idxs: number[], name?: string): Value;
 
         public CreateLandingPad(type: Type, numClauses: number, name?: string): LandingPadInst;
+
+        public CreateCatchSwitch(parentPad: Value, unwindBB: BasicBlock | null, numHandlers: number, name?: string): CatchSwitchInst;
+
+        public CreateCatchPad(parentPad: Value, args?: Value[], name?: string): CatchPadInst;
+
+        public CreateCleanupPad(parentPad: Value, args?: Value[], name?: string): CleanupPadInst;
+
+        public CreateCatchRet(catchPad: CatchPadInst, bb: BasicBlock): CatchReturnInst;
+
+        public CreateCleanupRet(cleanupPad: CleanupPadInst, unwindBB?: BasicBlock | null): CleanupReturnInst;
 
         //===--------------------------------------------------------------------===//
         // Utility creation methods
@@ -2066,6 +2109,14 @@ declare namespace llvm {
         const exp2: number;
         const expect: number;
         const expect_with_probability: number;
+        const experimental_deoptimize: number;
+        const experimental_gc_relocate: number;
+        const experimental_gc_result: number;
+        const experimental_gc_statepoint: number;
+        const experimental_guard: number;
+        const experimental_patchpoint: number;
+        const experimental_patchpoint_void: number;
+        const experimental_stackmap: number;
         const fabs: number;
         const floor: number;
         const fma: number;
@@ -2294,6 +2345,9 @@ declare namespace llvm {
         const xray_typedevent: number;
 
         function getDeclaration(module: Module, id: number, types?: Type[]): Function;
+
+        /** The intrinsic ID for a name such as "llvm.memcpy", or 0 (not_intrinsic) if there is none. */
+        function lookupIntrinsicID(name: string): number;
     }
 
     /** Returns null (and prints the diagnostic to stderr) if the file cannot be read or parsed. */
@@ -2329,6 +2383,81 @@ declare namespace llvm {
 
     class SMDiagnostic {
         public constructor();
+    }
+
+    /**
+     * ORC LLJIT for the host process. Symbols the JITed code does not define resolve to the host process.
+     * Call InitializeNativeTarget() and InitializeNativeTargetAsmPrinter() first.
+     */
+    class LLJIT {
+        public constructor();
+
+        public getTargetTriple(): string;
+
+        public getDataLayoutStr(): string;
+
+        /** Compiles a copy of the module (in a context the JIT owns); the module stays usable. */
+        public addModule(module: Module): void;
+
+        /** Defines an absolute symbol, such as a function of the host program, for JITed code to use. */
+        public defineSymbol(name: string, address: bigint): void;
+
+        /** The address of a JITed or host symbol, compiling it if needed. Throws if it cannot be resolved. */
+        public lookup(name: string): bigint;
+
+        /** Calls `int name(int argc, char **argv)` with the given arguments. */
+        public runAsMain(name: string, args: string[]): number;
+
+        /** Calls `int name(void)`. */
+        public runAsVoidFunction(name: string): number;
+
+        /** Calls `int name(int)`. */
+        public runAsIntFunction(name: string, arg: number): number;
+
+        /** Frees the JIT and the code it compiled. Throws if already disposed. */
+        public dispose(): void;
+
+        public [Symbol.dispose](): void;
+    }
+
+    /**
+     * A target triple. getArch, getVendor, getOS, getEnvironment and getObjectFormat return the type name of the parsed
+     * enum value, as Triple::getArchTypeName(getArch()) and its siblings do: for example "x86_64", "apple", "linux",
+     * "msvc" and "elf", and "unknown" when the component is missing.
+     */
+    class Triple {
+        public constructor(triple: string);
+
+        /** The normalized form of a triple, for example "x86_64-unknown-linux-gnu" for "x86_64-linux-gnu". */
+        public static normalize(triple: string): string;
+
+        public str(): string;
+
+        public getArch(): string;
+
+        public getVendor(): string;
+
+        public getOS(): string;
+
+        public getEnvironment(): string;
+
+        public getObjectFormat(): string;
+
+        public isArch64Bit(): boolean;
+
+        public isOSWindows(): boolean;
+
+        public isOSDarwin(): boolean;
+
+        public isOSLinux(): boolean;
+
+        public isOSBinFormatELF(): boolean;
+
+        public isOSBinFormatMachO(): boolean;
+
+        public isOSBinFormatCOFF(): boolean;
+
+        public isOSBinFormatWasm(): boolean;
     }
 
     class TargetMachine {
@@ -2485,6 +2614,12 @@ declare namespace llvm {
         /** Comma separated "+feature" and "-feature" entries, sorted by name, as LLVMGetHostCPUFeatures returns them. */
         function getHostCPUFeatures(): string;
     }
+
+    /**
+     * Runs a textual pass pipeline on the module with the new pass manager, like `opt -passes=<passes>`,
+     * for example "default<O2>" or "function(sroa,instcombine)". Throws if the pipeline does not parse.
+     */
+    function runPasses(module: Module, passes: string, targetMachine?: TargetMachine | null): void;
 
     function InitializeAllTargetInfos(): void;
 
