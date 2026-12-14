@@ -27,6 +27,13 @@ bool TargetMachine::IsClassOf(const Napi::Value &value) {
     return value.IsNull() || value.As<Napi::Object>().InstanceOf(constructor.Value());
 }
 
+llvm::TargetMachine *TargetMachine::Extract(const Napi::Value &value) {
+    if (value.IsNull()) {
+        return nullptr;
+    }
+    return Unwrap(value.As<Napi::Object>())->targetMachine;
+}
+
 TargetMachine::TargetMachine(const Napi::CallbackInfo &info) : ObjectWrap(info) {
     Napi::Env env = info.Env();
     if (info.IsConstructCall() && info.Length() == 1 && info[0].IsExternal()) {

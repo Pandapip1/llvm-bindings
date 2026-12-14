@@ -13,6 +13,8 @@ public:
 
     static bool IsClassOf(const Napi::Value &value);
 
+    static llvm::TargetMachine *Extract(const Napi::Value &value);
+
     explicit TargetMachine(const Napi::CallbackInfo &info);
 
 private:
