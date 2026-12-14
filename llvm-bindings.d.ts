@@ -2466,6 +2466,17 @@ declare namespace llvm {
         public run(module: Module): void;
     }
 
+    namespace sys {
+        function getDefaultTargetTriple(): string;
+
+        function getProcessTriple(): string;
+
+        function getHostCPUName(): string;
+
+        /** Comma separated "+feature" and "-feature" entries, sorted by name, as LLVMGetHostCPUFeatures returns them. */
+        function getHostCPUFeatures(): string;
+    }
+
     function InitializeAllTargetInfos(): void;
 
     function InitializeAllTargets(): void;
