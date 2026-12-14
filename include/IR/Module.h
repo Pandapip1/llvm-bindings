@@ -15,12 +15,16 @@ public:
 
     static llvm::Module *Extract(const Napi::Value &value);
 
+    static std::unique_ptr<llvm::Module> Consume(const Napi::Value &value);
+
     explicit Module(const Napi::CallbackInfo &info);
 
     llvm::Module *getLLVMPrimitive();
 
 private:
     llvm::Module *module = nullptr;
+
+    bool consumed = false;
 
     Napi::Value getModuleIdentifier(const Napi::CallbackInfo &info);
 

@@ -25,9 +25,8 @@ Linker::Linker(const Napi::CallbackInfo &info) : ObjectWrap(info) {
 
 Napi::Value Linker::linkInModule(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    if (info.Length() == 1 && Module::IsClassOf(info[0])) {
-        llvm::Module *srcModule = Module::Extract(info[0]);
-        bool failed = linker->linkInModule(std::unique_ptr<llvm::Module>(srcModule));
+    if (info.Length() == 1 && Module::IsClassOf(info[0]) && !info[0].IsNull()) {
+        bool failed = linker->linkInModule(Module::Consume(info[0]));
         return Napi::Boolean::New(env, failed);
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Linker::linkInModule);
@@ -35,10 +34,9 @@ Napi::Value Linker::linkInModule(const Napi::CallbackInfo &info) {
 
 Napi::Value Linker::linkModules(const Napi::CallbackInfo &info) {
     Napi::Env env = info.Env();
-    if (info.Length() == 2 && Module::IsClassOf(info[0]) && Module::IsClassOf(info[1])) {
+    if (info.Length() == 2 && Module::IsClassOf(info[0]) && Module::IsClassOf(info[1]) && !info[0].IsNull() && !info[1].IsNull()) {
         llvm::Module &destModule = *Module::Extract(info[0]);
-        llvm::Module *srcModule = Module::Extract(info[1]);
-        bool failed = llvm::Linker::linkModules(destModule, std::unique_ptr<llvm::Module>(srcModule));
+        bool failed = llvm::Linker::linkModules(destModule, Module::Consume(info[1]));
         return Napi::Boolean::New(env, failed);
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::Linker::linkModules);

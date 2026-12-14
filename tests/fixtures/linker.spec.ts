@@ -42,6 +42,19 @@ describe('Test Linker', () => {
         expect(llvm.verifyModule(module)).toBe(false);
     });
 
+    test('a module linked into another module can no longer be used', () => {
+        const context = new llvm.LLVMContext();
+        const module = new llvm.Module('linkerDest', context);
+        const srcModule = llvm.parseIRFile(path.join(__dirname, 'bitcode/add.bc'), new llvm.SMDiagnostic(), context)!;
+
+        expect(llvm.Linker.linkModules(module, srcModule)).toBe(false);
+        expect(() => srcModule.getName()).toThrow('Module was linked into another module by Linker');
+        expect(() => llvm.Linker.linkModules(module, srcModule)).toThrow('Module was linked into another module by Linker');
+        expect(() => new llvm.Linker(module).linkInModule(srcModule)).toThrow('Module was linked into another module by Linker');
+        expect(() => llvm.verifyModule(srcModule)).toThrow('Module was linked into another module by Linker');
+        expect(module.getFunction('add')).toBeInstanceOf(llvm.Function);
+    });
+
     test('parseIRFile returns null for a missing file', () => {
         const context = new llvm.LLVMContext();
         const result = llvm.parseIRFile(path.join(__dirname, 'bitcode/does-not-exist.ll'), new llvm.SMDiagnostic(), context);
