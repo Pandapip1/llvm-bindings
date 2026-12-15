@@ -1859,6 +1859,10 @@ declare namespace llvm {
 
         public CreateFCmpULT(lhs: Value, rhs: Value, name?: string): Value;
 
+        public CreateFCmpORD(lhs: Value, rhs: Value, name?: string): Value;
+
+        public CreateFCmpUNO(lhs: Value, rhs: Value, name?: string): Value;
+
 
         //===--------------------------------------------------------------------===//
         // Instruction creation methods: Other Instructions

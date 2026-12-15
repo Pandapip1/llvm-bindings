@@ -176,6 +176,8 @@ void IRBuilder::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("CreateFCmpUGT", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpUGT>),
             InstanceMethod("CreateFCmpULE", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpULE>),
             InstanceMethod("CreateFCmpULT", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpULT>),
+            InstanceMethod("CreateFCmpORD", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpORD>),
+            InstanceMethod("CreateFCmpUNO", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpUNO>),
 
             //===--------------------------------------------------------------------===//
             // Instruction creation methods: Other Instructions
