@@ -9,12 +9,14 @@ function setup(name: string) {
 
 describe('Test linkage, visibility and dso_local', () => {
     test('Function and GlobalVariable change linkage, visibility and dso_local', () => {
-        const { module, builder } = setup('linkage');
+        const { context, module, builder } = setup('linkage');
         const fn = llvm.Function.Create(llvm.FunctionType.get(builder.getVoidTy(), false), llvm.Function.LinkageTypes.ExternalLinkage, 'f', module);
         expect(fn.getLinkage()).toBe(llvm.Function.LinkageTypes.ExternalLinkage);
         fn.setVisibility(llvm.GlobalValue.VisibilityTypes.HiddenVisibility);
         expect(fn.getVisibility()).toBe(llvm.GlobalValue.VisibilityTypes.HiddenVisibility);
         expect(fn.isDSOLocal()).toBe(true);
+        builder.SetInsertPoint(llvm.BasicBlock.Create(context, 'entry', fn));
+        builder.CreateRetVoid();
         fn.setLinkage(llvm.Function.LinkageTypes.InternalLinkage);
         expect(fn.getLinkage()).toBe(llvm.Function.LinkageTypes.InternalLinkage);
         const g = new llvm.GlobalVariable(module, builder.getInt32Ty(), false, llvm.GlobalValue.LinkageTypes.ExternalLinkage, builder.getInt32(1), 'g');
@@ -27,9 +29,9 @@ describe('Test linkage, visibility and dso_local', () => {
     test('a local symbol keeps default visibility and stays dso_local', () => {
         const { module, builder } = setup('local');
         const g = new llvm.GlobalVariable(module, builder.getInt32Ty(), false, llvm.GlobalValue.LinkageTypes.InternalLinkage, builder.getInt32(1), 'g');
-        expect(() => g.setVisibility(llvm.GlobalValue.VisibilityTypes.HiddenVisibility)).toThrow(TypeError);
-        expect(() => g.setDSOLocal(false)).toThrow(TypeError);
-        expect(() => g.setLinkage(99)).toThrow(TypeError);
+        expect(() => g.setVisibility(llvm.GlobalValue.VisibilityTypes.HiddenVisibility)).toThrow('GlobalValue.setVisibility needs to be called with');
+        expect(() => g.setDSOLocal(false)).toThrow('GlobalValue.setDSOLocal needs to be called with');
+        expect(() => g.setLinkage(99)).toThrow('GlobalValue.setLinkage needs to be called with');
     });
 });
 
@@ -44,8 +46,8 @@ describe('Test sections and alignment', () => {
         fn.setSection('.text.hot');
         expect(fn.getSection()).toBe('.text.hot');
         expect(module.print()).toContain('@table = global i64 7, section "tsnc_liveness", align 16');
-        expect(() => g.setAlignment(3)).toThrow(TypeError);
-        expect(() => g.setAlignment(0)).toThrow(TypeError);
+        expect(() => g.setAlignment(3)).toThrow('GlobalObject.setAlignment needs to be called with');
+        expect(() => g.setAlignment(0)).toThrow('GlobalObject.setAlignment needs to be called with');
     });
 });
 
@@ -84,7 +86,7 @@ describe('Test call-site calling conventions', () => {
         builder.CreateResume(pad);
         expect(llvm.verifyModule(module)).toBe(false);
         expect(module.print()).toContain('invoke tailcc i64 @callee(i64 %0)');
-        expect(() => call.setCallingConv(-1)).toThrow(TypeError);
+        expect(() => call.setCallingConv(-1)).toThrow('CallInst.setCallingConv needs to be called with');
     });
 });
 
@@ -144,8 +146,8 @@ describe('Test metadata', () => {
         expect(text).toContain('!{!"branch_weights", i32 2000, i32 1}');
         branch.setMetadata('prof', null);
         expect(module.print()).not.toContain('branch_weights');
-        expect(() => md.createBranchWeights(-1, 1)).toThrow(TypeError);
-        expect(() => md.createRange(new llvm.APInt(64, 3), new llvm.APInt(64, 3))).toThrow(TypeError);
+        expect(() => md.createBranchWeights(-1, 1)).toThrow('MDBuilder.createBranchWeights needs to be called with');
+        expect(() => md.createRange(new llvm.APInt(64, 3), new llvm.APInt(64, 3))).toThrow('MDBuilder.createRange needs to be called with');
     });
 
     test('MDBuilder is counted while alive', () => {
@@ -190,7 +192,7 @@ describe('Test constant pointer casts', () => {
         expect(text).toContain('@word = internal global i64 ptrtoint (ptr @cell to i64)');
         expect(text).toContain('@ref = internal global ptr addrspace(1) addrspacecast (ptr @cell to ptr addrspace(1))');
         expect(text).toContain('@raw = internal global ptr inttoptr (i64 16 to ptr)');
-        expect(() => llvm.ConstantExpr.getPtrToInt(builder.getInt64(1), i64)).toThrow(TypeError);
-        expect(() => llvm.ConstantExpr.getAddrSpaceCast(cell, builder.getPtrTy())).toThrow(TypeError);
+        expect(() => llvm.ConstantExpr.getPtrToInt(builder.getInt64(1), i64)).toThrow('ConstantExpr.getPtrToInt needs to be called with');
+        expect(() => llvm.ConstantExpr.getAddrSpaceCast(cell, builder.getPtrTy())).toThrow('ConstantExpr.getAddrSpaceCast needs to be called with');
     });
 });
