@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/IR/IRBuilder.h>
 #include "IR/index.h"
 #include "Util/index.h"
@@ -103,6 +104,8 @@ private:
 
     // Keeps the module of the current insertion point alive.
     std::shared_ptr<void> insertPointOwner;
+
+    LiveObject<LiveKind::IRBuilder> live;
 
     std::unique_ptr<LLVMIRBuilder> builder;
 

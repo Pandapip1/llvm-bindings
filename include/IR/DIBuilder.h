@@ -1,6 +1,7 @@
 #pragma once
 
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <memory>
 #include <llvm/IR/DIBuilder.h>
 #include "Util/Ownership.h"
@@ -23,6 +24,8 @@ public:
 
 private:
     std::shared_ptr<ModuleOwner> module;
+
+    LiveObject<LiveKind::DIBuilder> live;
 
     std::unique_ptr<llvm::DIBuilder> builder;
 

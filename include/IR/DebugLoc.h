@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/IR/DebugLoc.h>
 
 class DebugLoc : public Napi::ObjectWrap<DebugLoc> {
@@ -21,5 +22,7 @@ public:
     llvm::DebugLoc *getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::DebugLoc> live;
+
     std::unique_ptr<llvm::DebugLoc> location;
 };

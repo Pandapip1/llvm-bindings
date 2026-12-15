@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/ADT/APFloat.h>
 
 class APFloat : public Napi::ObjectWrap<APFloat> {
@@ -19,5 +20,7 @@ public:
     llvm::APFloat &getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::APFloat> live;
+
     std::unique_ptr<llvm::APFloat> apFloat;
 };
