@@ -26,6 +26,29 @@ describe('Test JavaScript errors instead of LLVM fatal errors', () => {
         expect(() => machine.emitToFile(module, 'unused.o', llvm.CodeGenFileType.Object)).toThrow('does not match the target');
     });
 
+    test('a module layout that only adds non-integral address spaces can be emitted', () => {
+        const context = new llvm.LLVMContext();
+        const module = new llvm.Module('nonIntegral', context);
+        const layout = machine.createDataLayout().getStringRepresentation();
+        module.setDataLayout(`${layout}-ni:64`);
+        const tracked = llvm.PointerType.get(context, 64);
+        const fn = llvm.Function.Create(llvm.FunctionType.get(tracked, [tracked], false), llvm.Function.LinkageTypes.ExternalLinkage, 'identity', module);
+        const builder = new llvm.IRBuilder(llvm.BasicBlock.Create(context, 'entry', fn));
+        builder.CreateRet(fn.getArg(0));
+        expect(machine.emitToBuffer(module, llvm.CodeGenFileType.Object).length).toBeGreaterThan(0);
+    });
+
+    test('a module layout that differs in anything but added non-integral address spaces throws', () => {
+        const layout = machine.createDataLayout().getStringRepresentation();
+        const withLayout = (text: string) => {
+            const module = new llvm.Module('otherLayout', new llvm.LLVMContext());
+            module.setDataLayout(text);
+            return module;
+        };
+        expect(() => machine.emitToBuffer(withLayout(`${layout}-p64:32:32-ni:64`), llvm.CodeGenFileType.Object)).toThrow('does not match the target');
+        expect(() => machine.emitToBuffer(withLayout(layout.replace('S128', 'S64')), llvm.CodeGenFileType.Object)).toThrow('does not match the target');
+    });
+
     test('emitting an invalid module throws with the verifier message', () => {
         const module = brokenModule(new llvm.LLVMContext());
         module.setDataLayout(machine.createDataLayout());

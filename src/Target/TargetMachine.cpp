@@ -6,7 +6,10 @@
 #include <llvm/Support/CodeGen.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/raw_ostream.h>
+#include <llvm/ADT/STLExtras.h>
 #include <llvm/ADT/SmallVector.h>
+#include <llvm/IR/DataLayout.h>
+#include <llvm/Support/Error.h>
 
 void TargetMachine::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
@@ -53,8 +56,53 @@ Napi::Value TargetMachine::createDataLayout(const Napi::CallbackInfo &info) {
     return DataLayout::New(env, dataLayout);
 }
 
+static std::string withoutNonIntegral(llvm::StringRef layout, llvm::SmallVectorImpl<unsigned> &nonIntegral) {
+    llvm::SmallVector<llvm::StringRef, 16> specs;
+    layout.split(specs, '-', -1, false);
+    std::string kept;
+    for (llvm::StringRef spec : specs) {
+        if (spec.consume_front("ni:")) {
+            llvm::SmallVector<llvm::StringRef, 4> spaces;
+            spec.split(spaces, ':', -1, false);
+            for (llvm::StringRef space : spaces) {
+                unsigned number = 0;
+                if (!space.getAsInteger(10, number)) {
+                    nonIntegral.push_back(number);
+                }
+            }
+            continue;
+        }
+        if (!kept.empty()) {
+            kept += '-';
+        }
+        kept += spec.str();
+    }
+    return kept;
+}
+
+static bool isEmittableDataLayout(const llvm::TargetMachine &targetMachine, const llvm::Module &module) {
+    if (targetMachine.isCompatibleDataLayout(module.getDataLayout())) {
+        return true;
+    }
+    llvm::SmallVector<unsigned, 4> moduleNonIntegral;
+    llvm::SmallVector<unsigned, 4> targetNonIntegral;
+    std::string moduleRest = withoutNonIntegral(module.getDataLayoutStr(), moduleNonIntegral);
+    std::string targetRest = withoutNonIntegral(targetMachine.createDataLayout().getStringRepresentation(), targetNonIntegral);
+    llvm::Expected<llvm::DataLayout> moduleLayout = llvm::DataLayout::parse(moduleRest);
+    llvm::Expected<llvm::DataLayout> targetLayout = llvm::DataLayout::parse(targetRest);
+    if (!moduleLayout || !targetLayout) {
+        llvm::consumeError(moduleLayout.takeError());
+        llvm::consumeError(targetLayout.takeError());
+        return false;
+    }
+    if (!(*moduleLayout == *targetLayout)) {
+        return false;
+    }
+    return llvm::all_of(targetNonIntegral, [&](unsigned space) { return llvm::is_contained(moduleNonIntegral, space); });
+}
+
 static void checkEmittable(Napi::Env env, const llvm::TargetMachine &targetMachine, const llvm::Module &module) {
-    if (!targetMachine.isCompatibleDataLayout(module.getDataLayout())) {
+    if (!isEmittableDataLayout(targetMachine, module)) {
         throw Napi::Error::New(env, "Module data layout \"" + module.getDataLayoutStr() +
                                     "\" does not match the target's \"" +
                                     targetMachine.createDataLayout().getStringRepresentation() +
