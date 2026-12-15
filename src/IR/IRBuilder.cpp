@@ -176,6 +176,8 @@ void IRBuilder::Init(Napi::Env env, Napi::Object &exports) {
             InstanceMethod("CreateFCmpUGT", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpUGT>),
             InstanceMethod("CreateFCmpULE", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpULE>),
             InstanceMethod("CreateFCmpULT", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpULT>),
+            InstanceMethod("CreateFCmpORD", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpORD>),
+            InstanceMethod("CreateFCmpUNO", &IRBuilder::binOpFactory<&LLVMIRBuilder::CreateFCmpUNO>),
 
             //===--------------------------------------------------------------------===//
             // Instruction creation methods: Other Instructions
@@ -576,23 +578,23 @@ Napi::Value IRBuilder::CreateInvoke(const Napi::CallbackInfo &info) {
             std::string name = argsLen == 5 ? std::string(info[4].As<Napi::String>()) : "";
             invokeInst = builder->CreateInvoke(callee, normalDest, unwindDest, calleeArgs, name);
         }
-    } else if (argsLen == 4 && FunctionType::IsClassOf(info[0]) && Function::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
+    } else if (argsLen == 4 && FunctionType::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
                BasicBlock::IsClassOf(info[3]) ||
-               argsLen == 5 && FunctionType::IsClassOf(info[0]) && Function::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
+               argsLen == 5 && FunctionType::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
                BasicBlock::IsClassOf(info[3]) && info[4].IsString()) {
         llvm::FunctionType *funcType = FunctionType::Extract(info[0]);
-        llvm::Function *callee = Function::Extract(info[1]);
+        llvm::Value *callee = Value::Extract(info[1]);
         llvm::BasicBlock *normalDest = BasicBlock::Extract(info[2]);
         llvm::BasicBlock *unwindDest = BasicBlock::Extract(info[3]);
         std::string name = argsLen == 5 ? std::string(info[4].As<Napi::String>()) : "";
         invokeInst = builder->CreateInvoke(funcType, callee, normalDest, unwindDest, {}, name);
-    } else if (argsLen == 5 && FunctionType::IsClassOf(info[0]) && Function::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
+    } else if (argsLen == 5 && FunctionType::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
                BasicBlock::IsClassOf(info[3]) && info[4].IsArray() ||
-               argsLen == 6 && FunctionType::IsClassOf(info[0]) && Function::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
+               argsLen == 6 && FunctionType::IsClassOf(info[0]) && Value::IsClassOf(info[1]) && BasicBlock::IsClassOf(info[2]) &&
                BasicBlock::IsClassOf(info[3]) && info[4].IsArray() && info[5].IsString()) {
         if (assembleArray<WrappedValue>(info[4].As<Napi::Array>(), calleeArgs)) {
             llvm::FunctionType *funcType = FunctionType::Extract(info[0]);
-            llvm::Function *callee = Function::Extract(info[1]);
+            llvm::Value *callee = Value::Extract(info[1]);
             llvm::BasicBlock *normalDest = BasicBlock::Extract(info[2]);
             llvm::BasicBlock *unwindDest = BasicBlock::Extract(info[3]);
             std::string name = argsLen == 6 ? std::string(info[5].As<Napi::String>()) : "";

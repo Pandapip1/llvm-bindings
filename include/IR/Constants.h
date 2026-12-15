@@ -172,6 +172,12 @@ private:
 
     static Napi::Value getBitCast(const Napi::CallbackInfo &info);
 
+    static Napi::Value getPtrToInt(const Napi::CallbackInfo &info);
+
+    static Napi::Value getIntToPtr(const Napi::CallbackInfo &info);
+
+    static Napi::Value getAddrSpaceCast(const Napi::CallbackInfo &info);
+
     Napi::Value getType(const Napi::CallbackInfo &info);
 };
 

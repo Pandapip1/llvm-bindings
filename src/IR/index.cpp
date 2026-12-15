@@ -88,6 +88,7 @@ void InitIR(Napi::Env env, Napi::Object &exports) {
     AddrSpaceCastInst::Init(env, exports);
     FreezeInst::Init(env, exports);
     IRBuilder::Init(env, exports);
+    MDBuilder::Init(env, exports);
     Metadata::Init(env, exports);
     MDNode::Init(env, exports);
     LLVMConstants::Init(env, exports);

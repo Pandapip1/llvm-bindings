@@ -152,6 +152,9 @@ namespace ErrMsg {
         namespace ConstantExpr {
             constexpr const char *constructor = "ConstantExpr.constructor needs to be called with new (external: Napi::External<llvm::ConstantExpr>)";
             constexpr const char *getBitCast = "ConstantExpr.getBitCast needs to be called with (constant: Constant, type: Type)";
+            constexpr const char *getPtrToInt = "ConstantExpr.getPtrToInt needs to be called with (constant: Constant, type: Type), a pointer constant and an integer type";
+            constexpr const char *getIntToPtr = "ConstantExpr.getIntToPtr needs to be called with (constant: Constant, type: Type), an integer constant and a pointer type";
+            constexpr const char *getAddrSpaceCast = "ConstantExpr.getAddrSpaceCast needs to be called with (constant: Constant, type: Type), a pointer constant and a pointer type in another address space";
         }
         namespace ConstantTokenNone {
             constexpr const char *constructor = "ConstantTokenNone.constructor needs to be called with new (external: Napi::External<llvm::ConstantTokenNone>)";
@@ -166,9 +169,14 @@ namespace ErrMsg {
         }
         namespace GlobalValue {
             constexpr const char *constructor = "GlobalValue.constructor needs to be called with new (external: Napi::External<llvm::GlobalValue>)";
+            constexpr const char *setLinkage = "GlobalValue.setLinkage needs to be called with (linkage: LinkageTypes)";
+            constexpr const char *setVisibility = "GlobalValue.setVisibility needs to be called with (visibility: VisibilityTypes); a local symbol keeps default visibility";
+            constexpr const char *setDSOLocal = "GlobalValue.setDSOLocal needs to be called with (isLocal: boolean); a local or non-default-visibility symbol stays dso_local";
         }
         namespace GlobalObject {
             constexpr const char *constructor = "GlobalObject.constructor needs to be called with new (external: Napi::External<llvm::GlobalObject>)";
+            constexpr const char *setSection = "GlobalObject.setSection needs to be called with (section: string)";
+            constexpr const char *setAlignment = "GlobalObject.setAlignment needs to be called with (alignment: number), a power of two no larger than Value.MaximumAlignment";
         }
         namespace GlobalVariable {
             constexpr const char *constructor = "GlobalVariable.constructor needs to be called with"
@@ -201,6 +209,7 @@ namespace ErrMsg {
         namespace Instruction {
             constexpr const char *constructor = "Instruction.constructor needs to be called with new (external: Napi::External<llvm::Instruction>)";
             constexpr const char *setDebugLoc = "Instruction.setDebugLoc needs to be called with: (location: DebugLoc)";
+            constexpr const char *setMetadata = "Instruction.setMetadata needs to be called with: (kind: string, node: MDNode | null)";
         }
         namespace AllocaInst {
             constexpr const char *constructor = "AllocaInst.constructor needs to be called with new (external: Napi::External<llvm::AllocaInst>)";
@@ -242,6 +251,7 @@ namespace ErrMsg {
         namespace CallInst {
             constexpr const char *constructor = "CallInst.constructor needs to be called with new (external: Napi::External<llvm::CallInst>)";
             constexpr const char *setDebugLoc = "CallInst.setDebugLoc needs to be called with: (location: DebugLoc)";
+            constexpr const char *setCallingConv = "CallInst.setCallingConv needs to be called with: (callingConv: CallingConv)";
             constexpr const char *setTailCall = "CallInst.setTailCall needs to be called with: (isTailCall?: boolean)";
             constexpr const char *setTailCallKind = "CallInst.setTailCallKind needs to be called with: (kind: number)";
         }
@@ -308,6 +318,7 @@ namespace ErrMsg {
         namespace InvokeInst {
             constexpr const char *constructor = "InvokeInst.constructor needs to be called with new (external: Napi::External<llvm::InvokeInst>)";
             constexpr const char *setDebugLoc = "InvokeInst.setDebugLoc needs to be called with: (location: DebugLoc)";
+            constexpr const char *setCallingConv = "InvokeInst.setCallingConv needs to be called with: (callingConv: CallingConv)";
         }
         namespace CallBrInst {
             constexpr const char *constructor = "CallBrInst.constructor needs to be called with new (external: Napi::External<llvm::CallBrInst>)";
@@ -554,6 +565,14 @@ namespace ErrMsg {
         }
         namespace DIGlobalVariable {
             constexpr const char *constructor = "DIGlobalVariable.constructor needs to be called with new (external: Napi::External<llvm::DIGlobalVariable>)";
+        }
+        namespace MDBuilder {
+            constexpr const char *constructor = "MDBuilder.constructor needs to be called with new (context: LLVMContext)";
+            constexpr const char *createBranchWeights = "MDBuilder.createBranchWeights needs to be called with (trueWeight: number, falseWeight: number), unsigned 32-bit integers";
+            constexpr const char *createRange = "MDBuilder.createRange needs to be called with (lo: APInt, hi: APInt) of one bit width, lo != hi";
+            constexpr const char *createTBAARoot = "MDBuilder.createTBAARoot needs to be called with (name: string)";
+            constexpr const char *createTBAAScalarTypeNode = "MDBuilder.createTBAAScalarTypeNode needs to be called with (name: string, parent: MDNode)";
+            constexpr const char *createTBAAStructTagNode = "MDBuilder.createTBAAStructTagNode needs to be called with (baseType: MDNode, accessType: MDNode, offset: number)";
         }
         namespace DIBuilder {
             constexpr const char *constructor = "DIBuilder.constructor needs to be called with:"

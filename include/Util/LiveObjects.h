@@ -5,6 +5,7 @@
 // Kinds of objects that the binding allocates and frees, for getLiveObjectCounts.
 enum class LiveKind {
     IRBuilder,
+    MDBuilder,
     DIBuilder,
     TargetMachine,
     Linker,
