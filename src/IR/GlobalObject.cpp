@@ -83,8 +83,15 @@ void GlobalObject::setAlignmentOf(const Napi::CallbackInfo &info, llvm::GlobalOb
     if (info.Length() == 1 && info[0].IsNumber()) {
         int64_t alignment = info[0].As<Napi::Number>().Int64Value();
         if (alignment > 0 && llvm::isPowerOf2_64(static_cast<uint64_t>(alignment)) && static_cast<uint64_t>(alignment) <= llvm::Value::MaximumAlignment) {
-            globalObject->setAlignment(llvm::Align(static_cast<uint64_t>(alignment)));
-            return;
+            llvm::Align align(static_cast<uint64_t>(alignment));
+            if (auto *variable = llvm::dyn_cast<llvm::GlobalVariable>(globalObject)) {
+                variable->setAlignment(align);
+                return;
+            }
+            if (auto *function = llvm::dyn_cast<llvm::Function>(globalObject)) {
+                function->setAlignment(align);
+                return;
+            }
         }
     }
     throw Napi::TypeError::New(info.Env(), ErrMsg::Class::GlobalObject::setAlignment);
