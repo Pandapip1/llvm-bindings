@@ -39,6 +39,7 @@ static Napi::Value getLiveObjectCounts(const Napi::CallbackInfo &info) {
     result.Set("APFloat", Napi::Number::New(env, static_cast<double>(count(LiveKind::APFloat))));
     result.Set("SMDiagnostic", Napi::Number::New(env, static_cast<double>(count(LiveKind::SMDiagnostic))));
     result.Set("DITypeRefArray", Napi::Number::New(env, static_cast<double>(count(LiveKind::DITypeRefArray))));
+    result.Set("LLJIT", Napi::Number::New(env, static_cast<double>(count(LiveKind::LLJIT))));
     return result;
 }
 

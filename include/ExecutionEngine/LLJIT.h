@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/ExecutionEngine/Orc/LLJIT.h>
 
 class LLJIT : public Napi::ObjectWrap<LLJIT> {
@@ -13,6 +14,8 @@ public:
     explicit LLJIT(const Napi::CallbackInfo &info);
 
 private:
+    LiveObject<LiveKind::LLJIT> live;
+
     std::unique_ptr<llvm::orc::LLJIT> jit;
 
     llvm::orc::LLJIT &getLLVMPrimitive();
