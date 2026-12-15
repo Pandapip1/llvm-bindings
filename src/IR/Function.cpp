@@ -5,6 +5,15 @@
 void Function::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "Function", {
+            InstanceMethod("getLinkage", &Function::getLinkage),
+            InstanceMethod("setLinkage", &Function::setLinkage),
+            InstanceMethod("getVisibility", &Function::getVisibility),
+            InstanceMethod("setVisibility", &Function::setVisibility),
+            InstanceMethod("isDSOLocal", &Function::isDSOLocal),
+            InstanceMethod("setDSOLocal", &Function::setDSOLocal),
+            InstanceMethod("getSection", &Function::getSection),
+            InstanceMethod("setSection", &Function::setSection),
+            InstanceMethod("setAlignment", &Function::setAlignment),
             StaticMethod("Create", &Function::Create),
             InstanceMethod("arg_size", &Function::argSize),
             InstanceMethod("getArg", &Function::getArg),
@@ -322,4 +331,40 @@ void Function::addRetAttr(const Napi::CallbackInfo &info) {
     }
 
     throw Napi::TypeError::New(env, ErrMsg::Class::Function::addRetAttr);
+}
+
+Napi::Value Function::getLinkage(const Napi::CallbackInfo &info) {
+    return GlobalValue::getLinkageOf(info, function);
+}
+
+void Function::setLinkage(const Napi::CallbackInfo &info) {
+    GlobalValue::setLinkageOf(info, function);
+}
+
+Napi::Value Function::getVisibility(const Napi::CallbackInfo &info) {
+    return GlobalValue::getVisibilityOf(info, function);
+}
+
+void Function::setVisibility(const Napi::CallbackInfo &info) {
+    GlobalValue::setVisibilityOf(info, function);
+}
+
+Napi::Value Function::isDSOLocal(const Napi::CallbackInfo &info) {
+    return GlobalValue::isDSOLocalOf(info, function);
+}
+
+void Function::setDSOLocal(const Napi::CallbackInfo &info) {
+    GlobalValue::setDSOLocalOf(info, function);
+}
+
+Napi::Value Function::getSection(const Napi::CallbackInfo &info) {
+    return GlobalObject::getSectionOf(info, function);
+}
+
+void Function::setSection(const Napi::CallbackInfo &info) {
+    GlobalObject::setSectionOf(info, function);
+}
+
+void Function::setAlignment(const Napi::CallbackInfo &info) {
+    GlobalObject::setAlignmentOf(info, function);
 }

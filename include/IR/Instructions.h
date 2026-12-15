@@ -53,6 +53,8 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
 };
 
 class StoreInst : public Napi::ObjectWrap<StoreInst> {
@@ -83,6 +85,8 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
 };
 
 class FenceInst : public Napi::ObjectWrap<FenceInst> {
@@ -267,6 +271,12 @@ private:
     void setTailCall(const Napi::CallbackInfo &info);
 
     void setTailCallKind(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
+
+    Napi::Value getCallingConv(const Napi::CallbackInfo &info);
+
+    void setCallingConv(const Napi::CallbackInfo &info);
 };
 
 class SelectInst : public Napi::ObjectWrap<SelectInst> {
@@ -561,6 +571,8 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
 };
 
 class SwitchInst : public Napi::ObjectWrap<SwitchInst> {
@@ -587,6 +599,8 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
 };
 
 class IndirectBrInst : public Napi::ObjectWrap<IndirectBrInst> {
@@ -635,6 +649,12 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
+
+    Napi::Value getCallingConv(const Napi::CallbackInfo &info);
+
+    void setCallingConv(const Napi::CallbackInfo &info);
 };
 
 class CallBrInst : public Napi::ObjectWrap<CallBrInst> {

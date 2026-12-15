@@ -30,6 +30,7 @@ static Napi::Value getLiveObjectCounts(const Napi::CallbackInfo &info) {
     result.Set("Module", Napi::Number::New(env, static_cast<double>(LiveModuleCount())));
     result.Set("handles", Napi::Number::New(env, static_cast<double>(count(LiveKind::Handle))));
     result.Set("IRBuilder", Napi::Number::New(env, static_cast<double>(count(LiveKind::IRBuilder))));
+    result.Set("MDBuilder", Napi::Number::New(env, static_cast<double>(count(LiveKind::MDBuilder))));
     result.Set("DIBuilder", Napi::Number::New(env, static_cast<double>(count(LiveKind::DIBuilder))));
     result.Set("TargetMachine", Napi::Number::New(env, static_cast<double>(count(LiveKind::TargetMachine))));
     result.Set("Linker", Napi::Number::New(env, static_cast<double>(count(LiveKind::Linker))));

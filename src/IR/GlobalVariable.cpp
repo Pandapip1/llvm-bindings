@@ -4,6 +4,15 @@
 void GlobalVariable::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "GlobalVariable", {
+            InstanceMethod("getLinkage", &GlobalVariable::getLinkage),
+            InstanceMethod("setLinkage", &GlobalVariable::setLinkage),
+            InstanceMethod("getVisibility", &GlobalVariable::getVisibility),
+            InstanceMethod("setVisibility", &GlobalVariable::setVisibility),
+            InstanceMethod("isDSOLocal", &GlobalVariable::isDSOLocal),
+            InstanceMethod("setDSOLocal", &GlobalVariable::setDSOLocal),
+            InstanceMethod("getSection", &GlobalVariable::getSection),
+            InstanceMethod("setSection", &GlobalVariable::setSection),
+            InstanceMethod("setAlignment", &GlobalVariable::setAlignment),
             InstanceMethod("getType", &GlobalVariable::getType),
             InstanceMethod("getValueType", &GlobalVariable::getValueType),
             InstanceMethod("setInitializer", &GlobalVariable::setInitializer),
@@ -121,4 +130,40 @@ void GlobalVariable::addDebugInfo(const Napi::CallbackInfo &info) {
         return;
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::GlobalVariable::addDebugInfo);
+}
+
+Napi::Value GlobalVariable::getLinkage(const Napi::CallbackInfo &info) {
+    return GlobalValue::getLinkageOf(info, globalVariable);
+}
+
+void GlobalVariable::setLinkage(const Napi::CallbackInfo &info) {
+    GlobalValue::setLinkageOf(info, globalVariable);
+}
+
+Napi::Value GlobalVariable::getVisibility(const Napi::CallbackInfo &info) {
+    return GlobalValue::getVisibilityOf(info, globalVariable);
+}
+
+void GlobalVariable::setVisibility(const Napi::CallbackInfo &info) {
+    GlobalValue::setVisibilityOf(info, globalVariable);
+}
+
+Napi::Value GlobalVariable::isDSOLocal(const Napi::CallbackInfo &info) {
+    return GlobalValue::isDSOLocalOf(info, globalVariable);
+}
+
+void GlobalVariable::setDSOLocal(const Napi::CallbackInfo &info) {
+    GlobalValue::setDSOLocalOf(info, globalVariable);
+}
+
+Napi::Value GlobalVariable::getSection(const Napi::CallbackInfo &info) {
+    return GlobalObject::getSectionOf(info, globalVariable);
+}
+
+void GlobalVariable::setSection(const Napi::CallbackInfo &info) {
+    GlobalObject::setSectionOf(info, globalVariable);
+}
+
+void GlobalVariable::setAlignment(const Napi::CallbackInfo &info) {
+    GlobalObject::setAlignmentOf(info, globalVariable);
 }

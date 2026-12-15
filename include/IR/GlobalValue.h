@@ -15,6 +15,18 @@ public:
 
     static llvm::GlobalValue *Extract(const Napi::Value &value);
 
+    static Napi::Value getLinkageOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
+    static void setLinkageOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
+    static Napi::Value getVisibilityOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
+    static void setVisibilityOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
+    static Napi::Value isDSOLocalOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
+    static void setDSOLocalOf(const Napi::CallbackInfo &info, llvm::GlobalValue *globalValue);
+
     explicit GlobalValue(const Napi::CallbackInfo &info);
 
     llvm::GlobalValue *getLLVMPrimitive();
@@ -25,4 +37,16 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     Napi::Value getValueType(const Napi::CallbackInfo &info);
+
+    Napi::Value getLinkage(const Napi::CallbackInfo &info);
+
+    void setLinkage(const Napi::CallbackInfo &info);
+
+    Napi::Value getVisibility(const Napi::CallbackInfo &info);
+
+    void setVisibility(const Napi::CallbackInfo &info);
+
+    Napi::Value isDSOLocal(const Napi::CallbackInfo &info);
+
+    void setDSOLocal(const Napi::CallbackInfo &info);
 };

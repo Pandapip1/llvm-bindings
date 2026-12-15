@@ -20,6 +20,7 @@
 #include "IR/Instructions.h"
 #include "IR/IRBuilder.h"
 #include "IR/Metadata.h"
+#include "IR/MDBuilder.h"
 #include "IR/DebugInfoMetadata.h"
 #include "IR/DebugLoc.h"
 #include "IR/DIBuilder.h"
