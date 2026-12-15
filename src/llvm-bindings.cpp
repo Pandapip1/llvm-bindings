@@ -14,6 +14,7 @@
 #include "Passes/index.h"
 #include "Support/index.h"
 #include "Target/index.h"
+#include "Util/LiveObjects.h"
 
 template<typename ... Args>
 std::string string_format( const std::string& format, Args ... args )
@@ -47,6 +48,7 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
     InitPasses(env, exports);
     InitSupport(env, exports);
     InitTarget(env, exports);
+    InitLiveObjects(env, exports);
     return exports;
 }
 
