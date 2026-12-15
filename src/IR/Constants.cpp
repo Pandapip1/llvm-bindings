@@ -577,6 +577,9 @@ void ConstantExpr::Init(Napi::Env env, Napi::Object &exports) {
     Napi::Function func = DefineClass(env, "ConstantExpr", {
             // TODO: need more methods by use of factory mode
             StaticMethod("getBitCast", &ConstantExpr::getBitCast),
+            StaticMethod("getPtrToInt", &ConstantExpr::getPtrToInt),
+            StaticMethod("getIntToPtr", &ConstantExpr::getIntToPtr),
+            StaticMethod("getAddrSpaceCast", &ConstantExpr::getAddrSpaceCast),
             InstanceMethod("getType", &ConstantExpr::getType)
     });
     constructor = Napi::Persistent(func);
@@ -621,6 +624,42 @@ Napi::Value ConstantExpr::getBitCast(const Napi::CallbackInfo &info) {
         return Constant::New(env, llvm::ConstantExpr::getBitCast(constant, type));
     }
     throw Napi::TypeError::New(env, ErrMsg::Class::ConstantExpr::getBitCast);
+}
+
+Napi::Value ConstantExpr::getPtrToInt(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 2 && Constant::IsClassOf(info[0]) && Type::IsClassOf(info[1])) {
+        llvm::Constant *constant = Constant::Extract(info[0]);
+        llvm::Type *type = Type::Extract(info[1]);
+        if (constant != nullptr && type != nullptr && llvm::CastInst::castIsValid(llvm::Instruction::PtrToInt, constant->getType(), type)) {
+            return Constant::New(env, llvm::ConstantExpr::getPtrToInt(constant, type));
+        }
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::ConstantExpr::getPtrToInt);
+}
+
+Napi::Value ConstantExpr::getIntToPtr(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 2 && Constant::IsClassOf(info[0]) && Type::IsClassOf(info[1])) {
+        llvm::Constant *constant = Constant::Extract(info[0]);
+        llvm::Type *type = Type::Extract(info[1]);
+        if (constant != nullptr && type != nullptr && llvm::CastInst::castIsValid(llvm::Instruction::IntToPtr, constant->getType(), type)) {
+            return Constant::New(env, llvm::ConstantExpr::getIntToPtr(constant, type));
+        }
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::ConstantExpr::getIntToPtr);
+}
+
+Napi::Value ConstantExpr::getAddrSpaceCast(const Napi::CallbackInfo &info) {
+    Napi::Env env = info.Env();
+    if (info.Length() == 2 && Constant::IsClassOf(info[0]) && Type::IsClassOf(info[1])) {
+        llvm::Constant *constant = Constant::Extract(info[0]);
+        llvm::Type *type = Type::Extract(info[1]);
+        if (constant != nullptr && type != nullptr && llvm::CastInst::castIsValid(llvm::Instruction::AddrSpaceCast, constant->getType(), type)) {
+            return Constant::New(env, llvm::ConstantExpr::getAddrSpaceCast(constant, type));
+        }
+    }
+    throw Napi::TypeError::New(env, ErrMsg::Class::ConstantExpr::getAddrSpaceCast);
 }
 
 Napi::Value ConstantExpr::getType(const Napi::CallbackInfo &info) {

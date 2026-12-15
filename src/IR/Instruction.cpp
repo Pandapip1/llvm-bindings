@@ -4,6 +4,7 @@
 void Instruction::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "Instruction", {
+            InstanceMethod("setMetadata", &Instruction::setMetadata),
             InstanceMethod("user_back", &Instruction::userBack),
             // kept for backward compatibility: earlier versions exported this misspelled name
             InstanceMethod("use_back", &Instruction::userBack),
@@ -193,4 +194,16 @@ void Instruction::setDebugLoc(const Napi::CallbackInfo &info) {
         return;
     }
     throw Napi::TypeError::New(info.Env(), ErrMsg::Class::Instruction::setDebugLoc);
+}
+
+void Instruction::setMetadataOf(const Napi::CallbackInfo &info, llvm::Instruction *inst) {
+    if (info.Length() == 2 && info[0].IsString() && MDNode::IsClassOf(info[1])) {
+        inst->setMetadata(info[0].As<Napi::String>().Utf8Value(), MDNode::Extract(info[1]));
+        return;
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::Instruction::setMetadata);
+}
+
+void Instruction::setMetadata(const Napi::CallbackInfo &info) {
+    setMetadataOf(info, inst);
 }

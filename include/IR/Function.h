@@ -81,4 +81,22 @@ private:
     void addParamAttr(const Napi::CallbackInfo &info);
 
     void addRetAttr(const Napi::CallbackInfo &info);
+
+    Napi::Value getLinkage(const Napi::CallbackInfo &info);
+
+    void setLinkage(const Napi::CallbackInfo &info);
+
+    Napi::Value getVisibility(const Napi::CallbackInfo &info);
+
+    void setVisibility(const Napi::CallbackInfo &info);
+
+    Napi::Value isDSOLocal(const Napi::CallbackInfo &info);
+
+    void setDSOLocal(const Napi::CallbackInfo &info);
+
+    Napi::Value getSection(const Napi::CallbackInfo &info);
+
+    void setSection(const Napi::CallbackInfo &info);
+
+    void setAlignment(const Napi::CallbackInfo &info);
 };

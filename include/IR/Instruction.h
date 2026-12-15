@@ -15,6 +15,8 @@ public:
 
     static llvm::Instruction *Extract(const Napi::Value &value);
 
+    static void setMetadataOf(const Napi::CallbackInfo &info, llvm::Instruction *inst);
+
     explicit Instruction(const Napi::CallbackInfo &info);
 
     llvm::Instruction *getLLVMPrimitive();
@@ -33,4 +35,6 @@ private:
     Napi::Value getType(const Napi::CallbackInfo &info);
 
     void setDebugLoc(const Napi::CallbackInfo &info);
+
+    void setMetadata(const Napi::CallbackInfo &info);
 };

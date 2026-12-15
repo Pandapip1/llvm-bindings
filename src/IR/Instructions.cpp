@@ -77,6 +77,7 @@ void AllocaInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void LoadInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "LoadInst", {
+            InstanceMethod("setMetadata", &LoadInst::setMetadata),
             InstanceMethod("getType", &LoadInst::getType),
             InstanceMethod("setDebugLoc", &LoadInst::setDebugLoc)
     });
@@ -136,6 +137,7 @@ void LoadInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void StoreInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "StoreInst", {
+            InstanceMethod("setMetadata", &StoreInst::setMetadata),
             InstanceMethod("getValueOperand", &StoreInst::getValueOperand),
             InstanceMethod("getPointerOperand", &StoreInst::getPointerOperand),
             InstanceMethod("getPointerOperandType", &StoreInst::getPointerOperandType),
@@ -607,6 +609,9 @@ void CallInst::Init(Napi::Env env, Napi::Object &exports) {
     tailCallKindNS.Set("TCK_MustTail", Napi::Number::New(env, llvm::CallInst::TCK_MustTail));
     tailCallKindNS.Set("TCK_NoTail", Napi::Number::New(env, llvm::CallInst::TCK_NoTail));
     Napi::Function func = DefineClass(env, "CallInst", {
+            InstanceMethod("setMetadata", &CallInst::setMetadata),
+            InstanceMethod("getCallingConv", &CallInst::getCallingConv),
+            InstanceMethod("setCallingConv", &CallInst::setCallingConv),
             StaticValue("TailCallKind", tailCallKindNS),
             InstanceMethod("getType", &CallInst::getType),
             InstanceMethod("setDebugLoc", &CallInst::setDebugLoc),
@@ -1375,6 +1380,7 @@ void ReturnInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void BranchInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "BranchInst", {
+            InstanceMethod("setMetadata", &BranchInst::setMetadata),
             InstanceMethod("isUnconditional", &BranchInst::isUnconditional),
             InstanceMethod("isConditional", &BranchInst::isConditional),
             InstanceMethod("getCondition", &BranchInst::getCondition),
@@ -1465,6 +1471,7 @@ void BranchInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void SwitchInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "SwitchInst", {
+            InstanceMethod("setMetadata", &SwitchInst::setMetadata),
             InstanceMethod("addCase", &SwitchInst::addCase),
             InstanceMethod("getType", &SwitchInst::getType),
             InstanceMethod("setDebugLoc", &SwitchInst::setDebugLoc)
@@ -1596,6 +1603,9 @@ void IndirectBrInst::setDebugLoc(const Napi::CallbackInfo &info) {
 void InvokeInst::Init(Napi::Env env, Napi::Object &exports) {
     Napi::HandleScope scope(env);
     Napi::Function func = DefineClass(env, "InvokeInst", {
+            InstanceMethod("setMetadata", &InvokeInst::setMetadata),
+            InstanceMethod("getCallingConv", &InvokeInst::getCallingConv),
+            InstanceMethod("setCallingConv", &InvokeInst::setCallingConv),
             InstanceMethod("getType", &InvokeInst::getType),
             InstanceMethod("setDebugLoc", &InvokeInst::setDebugLoc)
     });
@@ -2953,4 +2963,58 @@ void FreezeInst::setDebugLoc(const Napi::CallbackInfo &info) {
         return;
     }
     throw Napi::TypeError::New(info.Env(), ErrMsg::Class::FreezeInst::setDebugLoc);
+}
+
+void LoadInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, loadInst);
+}
+
+void StoreInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, storeInst);
+}
+
+void BranchInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, branchInst);
+}
+
+void SwitchInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, switchInst);
+}
+
+void CallInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, callInst);
+}
+
+Napi::Value CallInst::getCallingConv(const Napi::CallbackInfo &info) {
+    return Napi::Number::New(info.Env(), callInst->getCallingConv());
+}
+
+void CallInst::setCallingConv(const Napi::CallbackInfo &info) {
+    if (info.Length() == 1 && info[0].IsNumber()) {
+        unsigned callingConv = info[0].As<Napi::Number>().Uint32Value();
+        if (callingConv <= llvm::CallingConv::MaxID) {
+            callInst->setCallingConv(callingConv);
+            return;
+        }
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::CallInst::setCallingConv);
+}
+
+void InvokeInst::setMetadata(const Napi::CallbackInfo &info) {
+    Instruction::setMetadataOf(info, invokeInst);
+}
+
+Napi::Value InvokeInst::getCallingConv(const Napi::CallbackInfo &info) {
+    return Napi::Number::New(info.Env(), invokeInst->getCallingConv());
+}
+
+void InvokeInst::setCallingConv(const Napi::CallbackInfo &info) {
+    if (info.Length() == 1 && info[0].IsNumber()) {
+        unsigned callingConv = info[0].As<Napi::Number>().Uint32Value();
+        if (callingConv <= llvm::CallingConv::MaxID) {
+            invokeInst->setCallingConv(callingConv);
+            return;
+        }
+    }
+    throw Napi::TypeError::New(info.Env(), ErrMsg::Class::InvokeInst::setCallingConv);
 }

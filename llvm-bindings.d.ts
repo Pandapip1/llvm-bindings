@@ -706,6 +706,12 @@ declare namespace llvm {
     class ConstantExpr extends Constant {
         public static getBitCast(constant: Constant, type: Type): Constant;
 
+        public static getPtrToInt(constant: Constant, type: Type): Constant;
+
+        public static getIntToPtr(constant: Constant, type: Type): Constant;
+
+        public static getAddrSpaceCast(constant: Constant, type: Type): Constant;
+
         // duplicated
         public getType(): Type;
 
@@ -754,6 +760,20 @@ declare namespace llvm {
 
         public getValueType(): Type;
 
+        public getLinkage(): number;
+
+        public setLinkage(linkage: number): void;
+
+        public getVisibility(): number;
+
+        /** Throws for a hidden or protected visibility on a symbol with local linkage. */
+        public setVisibility(visibility: number): void;
+
+        public isDSOLocal(): boolean;
+
+        /** Throws when clearing dso_local on a symbol with local linkage or non-default visibility. */
+        public setDSOLocal(isLocal: boolean): void;
+
         protected constructor();
     }
 
@@ -763,6 +783,27 @@ declare namespace llvm {
 
         // duplicated
         public getValueType(): Type;
+
+        public getLinkage(): number;
+
+        public setLinkage(linkage: number): void;
+
+        public getVisibility(): number;
+
+        /** Throws for a hidden or protected visibility on a symbol with local linkage. */
+        public setVisibility(visibility: number): void;
+
+        public isDSOLocal(): boolean;
+
+        /** Throws when clearing dso_local on a symbol with local linkage or non-default visibility. */
+        public setDSOLocal(isLocal: boolean): void;
+
+        public getSection(): string;
+
+        public setSection(section: string): void;
+
+        /** The alignment in bytes: a power of two no larger than Value.MaximumAlignment. */
+        public setAlignment(alignment: number): void;
 
         protected constructor();
     }
@@ -786,6 +827,27 @@ declare namespace llvm {
         public eraseFromParent(): void;
 
         public addDebugInfo(gv: DIGlobalVariableExpression): void;
+
+        public getLinkage(): number;
+
+        public setLinkage(linkage: number): void;
+
+        public getVisibility(): number;
+
+        /** Throws for a hidden or protected visibility on a symbol with local linkage. */
+        public setVisibility(visibility: number): void;
+
+        public isDSOLocal(): boolean;
+
+        /** Throws when clearing dso_local on a symbol with local linkage or non-default visibility. */
+        public setDSOLocal(isLocal: boolean): void;
+
+        public getSection(): string;
+
+        public setSection(section: string): void;
+
+        /** The alignment in bytes: a power of two no larger than Value.MaximumAlignment. */
+        public setAlignment(alignment: number): void;
     }
 
     class Function extends GlobalObject {
@@ -861,6 +923,27 @@ declare namespace llvm {
         public addRetAttr(kind: number): void;
         public addRetAttr(attr: Attribute): void;
 
+        public getLinkage(): number;
+
+        public setLinkage(linkage: number): void;
+
+        public getVisibility(): number;
+
+        /** Throws for a hidden or protected visibility on a symbol with local linkage. */
+        public setVisibility(visibility: number): void;
+
+        public isDSOLocal(): boolean;
+
+        /** Throws when clearing dso_local on a symbol with local linkage or non-default visibility. */
+        public setDSOLocal(isLocal: boolean): void;
+
+        public getSection(): string;
+
+        public setSection(section: string): void;
+
+        /** The alignment in bytes: a power of two no larger than Value.MaximumAlignment. */
+        public setAlignment(alignment: number): void;
+
         protected constructor();
     }
 
@@ -881,6 +964,9 @@ declare namespace llvm {
 
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
+
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
 
         protected constructor();
     }
@@ -906,6 +992,9 @@ declare namespace llvm {
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
 
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
+
         protected constructor();
     }
 
@@ -921,6 +1010,9 @@ declare namespace llvm {
 
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
+
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
 
         protected constructor();
     }
@@ -1034,6 +1126,13 @@ declare namespace llvm {
 
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
+
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
+
+        public getCallingConv(): number;
+
+        public setCallingConv(callingConv: number): void;
 
         protected constructor();
     }
@@ -1175,6 +1274,9 @@ declare namespace llvm {
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
 
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
+
         protected constructor();
     }
 
@@ -1186,6 +1288,9 @@ declare namespace llvm {
 
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
+
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
 
         protected constructor();
     }
@@ -1206,6 +1311,13 @@ declare namespace llvm {
 
         // duplicated
         public setDebugLoc(location: DebugLoc): void;
+
+        /** Sets or, with null, removes the metadata of this kind, for example "prof", "range" or "tbaa". */
+        public setMetadata(kind: string, node: MDNode | null): void;
+
+        public getCallingConv(): number;
+
+        public setCallingConv(callingConv: number): void;
 
         protected constructor();
     }
@@ -1976,6 +2088,20 @@ declare namespace llvm {
         protected constructor();
     }
 
+    class MDBuilder {
+        public constructor(context: LLVMContext);
+
+        public createBranchWeights(trueWeight: number, falseWeight: number): MDNode;
+
+        public createRange(lo: APInt, hi: APInt): MDNode;
+
+        public createTBAARoot(name: string): MDNode;
+
+        public createTBAAScalarTypeNode(name: string, parent: MDNode): MDNode;
+
+        public createTBAAStructTagNode(baseType: MDNode, accessType: MDNode, offset: number): MDNode;
+    }
+
     class DIBuilder {
         public constructor(module: Module);
 
@@ -2630,6 +2756,7 @@ declare namespace llvm {
         Module: number;
         handles: number;
         IRBuilder: number;
+        MDBuilder: number;
         DIBuilder: number;
         TargetMachine: number;
         Linker: number;
