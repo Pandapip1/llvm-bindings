@@ -88,6 +88,33 @@ describe('Test call-site calling conventions', () => {
     });
 });
 
+describe('Test indirect invoke', () => {
+    test('CreateInvoke takes a function type and any callee value', () => {
+        const { context, module, builder } = setup('indirect');
+        const i64 = builder.getInt64Ty();
+        const ptr = builder.getPtrTy();
+        const calleeType = llvm.FunctionType.get(i64, [i64], false);
+        const personality = module.getOrInsertFunction('__gxx_personality_v0', llvm.FunctionType.get(builder.getInt32Ty(), true));
+        const fn = llvm.Function.Create(llvm.FunctionType.get(i64, [ptr, i64], false), llvm.Function.LinkageTypes.ExternalLinkage, 'f', module);
+        fn.setPersonalityFn(personality.getCallee() as llvm.Constant);
+        const entry = llvm.BasicBlock.Create(context, 'entry', fn);
+        const normal = llvm.BasicBlock.Create(context, 'normal', fn);
+        const unwind = llvm.BasicBlock.Create(context, 'unwind', fn);
+        builder.SetInsertPoint(entry);
+        const code = builder.CreateLoad(ptr, fn.getArg(0), 'code');
+        const invoke = builder.CreateInvoke(calleeType, code, normal, unwind, [fn.getArg(1)], 'r');
+        invoke.setCallingConv(llvm.CallingConv.Tail);
+        builder.SetInsertPoint(normal);
+        builder.CreateRet(invoke);
+        builder.SetInsertPoint(unwind);
+        const pad = builder.CreateLandingPad(llvm.StructType.get(context, [ptr, builder.getInt32Ty()]), 0);
+        pad.setCleanup(true);
+        builder.CreateResume(pad);
+        expect(llvm.verifyModule(module)).toBe(false);
+        expect(module.print()).toContain('%r = invoke tailcc i64 %code(i64 %1)');
+    });
+});
+
 describe('Test metadata', () => {
     test('branch weights, ranges and TBAA tags attach to instructions', () => {
         const { context, module, builder } = setup('metadata');
