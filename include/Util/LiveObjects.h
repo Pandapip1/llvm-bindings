@@ -14,6 +14,7 @@ enum class LiveKind {
     APFloat,
     SMDiagnostic,
     DITypeRefArray,
+    LLJIT,
     Handle,
     Count
 };
