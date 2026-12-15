@@ -1,6 +1,7 @@
 #pragma once
 
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <memory>
 #include <llvm/Linker/Linker.h>
 #include "Util/Ownership.h"
@@ -19,6 +20,8 @@ private:
     static Napi::Value linkModules(const Napi::CallbackInfo &info);
 
     std::shared_ptr<ModuleOwner> destination;
+
+    LiveObject<LiveKind::Linker> live;
 
     std::unique_ptr<llvm::Linker> linker;
 };

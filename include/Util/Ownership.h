@@ -49,5 +49,10 @@ Napi::Object KeepOwnerAlive(Napi::Object object, const llvm::Type *type);
 
 Napi::Object KeepOwnerAlive(Napi::Object object, const llvm::Metadata *metadata);
 
+// The number of LLVMContexts and Modules that the binding owns and has not freed.
+size_t LiveContextCount();
+
+size_t LiveModuleCount();
+
 // Makes `using` declarations call the class's dispose method.
 void DefineSymbolDispose(Napi::Env env, Napi::Function constructor);

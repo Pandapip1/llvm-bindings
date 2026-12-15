@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/ADT/APInt.h>
 
 class APInt : public Napi::ObjectWrap<APInt> {
@@ -19,5 +20,7 @@ public:
     llvm::APInt &getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::APInt> live;
+
     std::unique_ptr<llvm::APInt> apInt;
 };

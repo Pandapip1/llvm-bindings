@@ -1,4 +1,5 @@
 #include "Util/Ownership.h"
+#include "Util/LiveObjects.h"
 #include <mutex>
 #include <unordered_map>
 #include <llvm/IR/Argument.h>
@@ -48,9 +49,11 @@ namespace {
 
     void releaseOwner(Napi::BasicEnv, std::shared_ptr<void> *owner) {
         delete owner;
+        RemoveLive(LiveKind::Handle);
     }
 
     Napi::Object keepAlive(Napi::Object object, std::shared_ptr<void> owner) {
+        AddLive(LiveKind::Handle);
         object.AddFinalizer(releaseOwner, new std::shared_ptr<void>(std::move(owner)));
         return object;
     }
@@ -158,6 +161,16 @@ Napi::Object KeepOwnerAlive(Napi::Object object, const llvm::Metadata *metadata)
         return KeepOwnerAlive(object, valueAsMetadata->getValue());
     }
     return object;
+}
+
+size_t LiveContextCount() {
+    std::lock_guard<std::mutex> lock(registryMutex());
+    return contextRegistry().size();
+}
+
+size_t LiveModuleCount() {
+    std::lock_guard<std::mutex> lock(registryMutex());
+    return moduleRegistry().size();
 }
 
 void DefineSymbolDispose(Napi::Env env, Napi::Function constructor) {
