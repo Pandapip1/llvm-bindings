@@ -130,6 +130,22 @@ describe('Test metadata', () => {
     });
 });
 
+describe('Test ordered and unordered float compares', () => {
+    test('CreateFCmpORD and CreateFCmpUNO build fcmp ord and fcmp uno', () => {
+        const { context, module, builder } = setup('fcmp');
+        const double = builder.getDoubleTy();
+        const fn = llvm.Function.Create(llvm.FunctionType.get(builder.getInt1Ty(), [double, double], false), llvm.Function.LinkageTypes.ExternalLinkage, 'f', module);
+        builder.SetInsertPoint(llvm.BasicBlock.Create(context, 'entry', fn));
+        const ord = builder.CreateFCmpORD(fn.getArg(0), fn.getArg(1), 'ord');
+        const uno = builder.CreateFCmpUNO(fn.getArg(0), fn.getArg(1), 'uno');
+        builder.CreateRet(builder.CreateAnd(ord, uno));
+        expect(llvm.verifyModule(module)).toBe(false);
+        const text = module.print();
+        expect(text).toContain('%ord = fcmp ord double %0, %1');
+        expect(text).toContain('%uno = fcmp uno double %0, %1');
+    });
+});
+
 describe('Test constant pointer casts', () => {
     test('ptrtoint, inttoptr and addrspacecast fold into constant initialisers', () => {
         const { context, module, builder } = setup('casts');
