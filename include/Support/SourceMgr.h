@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/Support/SourceMgr.h>
 
 class SMDiagnostic : public Napi::ObjectWrap<SMDiagnostic> {
@@ -19,5 +20,7 @@ public:
     llvm::SMDiagnostic &getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::SMDiagnostic> live;
+
     std::unique_ptr<llvm::SMDiagnostic> diagnostic;
 };

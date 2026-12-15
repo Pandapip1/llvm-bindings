@@ -2621,6 +2621,27 @@ declare namespace llvm {
      */
     function runPasses(module: Module, passes: string, targetMachine?: TargetMachine | null): void;
 
+    /**
+     * How many objects the binding has allocated and not yet freed: LLVMContexts and Modules it owns, handles
+     * (wrappers of values, types and metadata, each keeping its module or context alive), and owning wrappers by class.
+     */
+    function getLiveObjectCounts(): {
+        LLVMContext: number;
+        Module: number;
+        handles: number;
+        IRBuilder: number;
+        DIBuilder: number;
+        TargetMachine: number;
+        Linker: number;
+        DataLayout: number;
+        DebugLoc: number;
+        APInt: number;
+        APFloat: number;
+        SMDiagnostic: number;
+        DITypeRefArray: number;
+        LLJIT: number;
+    };
+
     function InitializeAllTargetInfos(): void;
 
     function InitializeAllTargets(): void;

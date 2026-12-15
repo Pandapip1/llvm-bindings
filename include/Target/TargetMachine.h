@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/Target/TargetMachine.h>
 
 class TargetMachine : public Napi::ObjectWrap<TargetMachine> {
@@ -19,6 +20,8 @@ public:
     explicit TargetMachine(const Napi::CallbackInfo &info);
 
 private:
+    LiveObject<LiveKind::TargetMachine> live;
+
     std::unique_ptr<llvm::TargetMachine> targetMachine;
 
     llvm::TargetMachine &getLLVMPrimitive();

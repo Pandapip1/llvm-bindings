@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/IR/DebugInfoMetadata.h>
 
 class DITypeRefArray : public Napi::ObjectWrap<DITypeRefArray> {
@@ -21,6 +22,8 @@ public:
     llvm::DITypeArray *getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::DITypeRefArray> live;
+
     std::unique_ptr<llvm::DITypeArray> array;
 };
 

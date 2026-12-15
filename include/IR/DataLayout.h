@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <napi.h>
+#include "Util/LiveObjects.h"
 #include <llvm/IR/DataLayout.h>
 
 class DataLayout : public Napi::ObjectWrap<DataLayout> {
@@ -21,6 +22,8 @@ public:
     llvm::DataLayout &getLLVMPrimitive();
 
 private:
+    LiveObject<LiveKind::DataLayout> live;
+
     std::unique_ptr<llvm::DataLayout> dataLayout;
 
     Napi::Value getStringRepresentation(const Napi::CallbackInfo &info);
